@@ -32,15 +32,18 @@ export function AuthForm({ mode, linkFailed = false }: { mode: Mode; linkFailed?
     setBusy(true);
     setError("");
 
-    const { error } = await {
+    const { data, error } = await {
       masuk: () => auth.signInWithPassword({ email, password }),
       daftar: () => auth.signUp({ email, password, options: { emailRedirectTo: callback } }),
       lupa: () => auth.resetPasswordForEmail(email, { redirectTo: `${callback}?next=sandi-baru` }),
       baru: () => auth.updateUser({ password }),
     }[mode]();
 
-    if (error) {
-      setError(errorText(error.code));
+    // Email yang sudah terdaftar tidak dianggap error oleh Supabase, hanya dibalas tanpa identitas.
+    const taken = mode === "daftar" && data && "user" in data && data.user?.identities?.length === 0;
+
+    if (error || taken) {
+      setError(errorText(error?.code ?? "user_already_exists"));
       setBusy(false);
     } else if (mode === "daftar" || mode === "lupa") {
       setSent(email);
