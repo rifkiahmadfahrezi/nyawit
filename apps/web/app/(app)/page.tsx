@@ -1,7 +1,7 @@
 "use client";
 
 import { STAGE_NAMES } from "@nyawit/core";
-import { formatDate, stageHint } from "@nyawit/data";
+import { HABIT_IDEAS, QUICK_LOG_HINT, formatDate, stageHint } from "@nyawit/data";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { useData, useTree } from "@/components/data";
@@ -13,8 +13,6 @@ import { Bar, Card } from "@/components/ui-bits";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-
-const IDEAS = ["Minum air putih", "Jalan 15 menit", "Tidur lebih awal"];
 
 export default function HariIni() {
   const { profile, today } = useData();
@@ -37,7 +35,7 @@ export default function HariIni() {
           <h2 className="text-2xl font-extrabold">Belum ada habit</h2>
           <p className="max-w-sm text-muted-foreground">Tanam kebiasaan pertamamu. Mulai dari satu yang ringan, biar pohonmu ikut tumbuh.</p>
           <ul className="flex flex-wrap justify-center gap-2">
-            {IDEAS.map((idea) => (
+            {HABIT_IDEAS.map((idea) => (
               <li key={idea}>
                 <Link href={`/habit/baru?nama=${encodeURIComponent(idea)}`} className="flex min-h-11 items-center rounded-full border bg-card px-4 font-semibold">
                   {idea}
@@ -153,7 +151,7 @@ function QuickLog() {
     <Card>
       <h2 className="font-bold">Quick Log</h2>
       <p id="quick-log-hint" className="mt-0.5 mb-3 text-[13px] leading-[18px] font-normal text-muted-foreground">
-        Buat kebiasaan yang mau kamu kurangi. Catat aja, nggak ada yang marah.
+        {QUICK_LOG_HINT}
       </p>
       <form onSubmit={submit} className="flex gap-2">
         <Input name="nama" aria-label="Kebiasaan yang kejadian" aria-describedby="quick-log-hint" placeholder="mis. makan junk food" list="habit-avoid" maxLength={80} required autoComplete="off" />

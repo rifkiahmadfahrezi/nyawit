@@ -1,6 +1,7 @@
 "use client";
 
 import { STAGE_NAMES } from "@nyawit/core";
+import { DELETE_WARNING, THEME_OPTIONS, TIMER_KEY, type Theme, deviceTimeZone, zoneCity } from "@nyawit/data";
 import Link from "next/link";
 import { type FormEvent, useEffect, useState } from "react";
 import { useData, useTree } from "@/components/data";
@@ -12,10 +13,10 @@ import { Button } from "@/components/ui/button";
 import { DialogModal as Modal } from "@/components/ui/dialog-modal";
 import { TextField } from "@/components/ui/text-field";
 import { supabaseBrowser } from "@/lib/supabase-browser";
-import { type Theme, applyTheme, readTheme } from "@/lib/theme";
+import { applyTheme, readTheme } from "@/lib/theme";
 
 const leave = () => {
-  localStorage.removeItem("nyawit-timer");
+  localStorage.removeItem(TIMER_KEY);
   location.assign("/halo");
 };
 
@@ -27,7 +28,7 @@ export default function Pengaturan() {
   const [deviceZone, setDeviceZone] = useState(profile.timezone);
   useEffect(() => {
     setTheme(readTheme());
-    setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    setDeviceZone(deviceTimeZone());
   }, []);
 
   return (
@@ -51,7 +52,7 @@ export default function Pengaturan() {
           label="Tema"
           name="tema"
           value={theme}
-          options={[["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti Sistem"]]}
+          options={THEME_OPTIONS}
           onChange={(next) => {
             setTheme(next);
             applyTheme(next);
@@ -67,7 +68,7 @@ export default function Pengaturan() {
         </p>
         {deviceZone !== profile.timezone && (
           <Button size="sm" variant="outline" onClick={() => saveProfile({ timezone: deviceZone })}>
-            Pakai {deviceZone.split("/").at(-1)!.replaceAll("_", " ")}
+            Pakai {zoneCity(deviceZone)}
           </Button>
         )}
       </Card>
@@ -144,7 +145,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
     <Modal open setOpen={onClose} title="Hapus akun?">
       <form onSubmit={submit} className="flex flex-col gap-4 p-1">
         <p className="text-[15px]">
-          Akun, semua habit, riwayat, dan pohonmu akan terhapus permanen, di web dan di HP. Ini tidak bisa dibatalkan. Kalau mau simpan salinan, export dulu datamu.
+          {DELETE_WARNING}
         </p>
         <TextField label="Ketik HAPUS untuk lanjut" autoComplete="off" value={typed} error={error} onChange={(event) => setTyped(event.target.value)} />
         <Button type="submit" variant="destructive" disabled={busy || typed.trim() !== "HAPUS"}>

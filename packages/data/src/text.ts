@@ -25,3 +25,23 @@ const ERRORS: Record<string, string> = {
 };
 /** Pesan login untuk kode kesalahan Supabase. */
 export const errorText = (code?: string) => ERRORS[code ?? ""] ?? "Ada yang nyangkut di sisi kami. Coba lagi sebentar lagi.";
+
+/** Ide habit pertama di layar Hari Ini yang masih kosong. */
+export const HABIT_IDEAS = ["Minum air putih", "Jalan 15 menit", "Tidur lebih awal"];
+
+export const ONBOARDING_STEPS = [
+  { title: "Buat habit apa saja", text: "Minum air, baca buku, olahraga, atau kebiasaan barumu sendiri." },
+  { title: "Tandai tiap hari", text: "Satu ketukan cukup. Lewat sehari pun tidak apa-apa." },
+  { title: "Lihat progresmu", text: "Kalender, streak, dan pohonmu menunjukkan seberapa jauh kamu sudah jalan." },
+] as const;
+
+export const THEME_OPTIONS = [["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti Sistem"]] as const;
+export type Theme = (typeof THEME_OPTIONS)[number][0];
+
+export const QUICK_LOG_HINT = "Buat kebiasaan yang mau kamu kurangi. Catat aja, nggak ada yang marah.";
+export const EXPORT_OPTIONS = {
+  json: "Satu file berisi profil, semua habit, riwayat, dan pengingat.",
+  csv: "Riwayat satu habit, untuk dilihat di spreadsheet.",
+} as const;
+export const DELETE_WARNING =
+  "Akun, semua habit, riwayat, dan pohonmu akan terhapus permanen, di web dan di HP. Ini tidak bisa dibatalkan. Kalau mau simpan salinan, export dulu datamu.";

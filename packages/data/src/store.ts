@@ -9,7 +9,7 @@ export type HabitPatch = Partial<Omit<HabitRow, "id" | "created_at">>;
 export type StoreState = AppData & { message: Message | null; timer: Timer | null };
 export type Store = ReturnType<typeof createStore>;
 
-const TIMER_KEY = "nyawit-timer";
+export const TIMER_KEY = "nyawit-timer";
 const FAILED = "Belum kesimpan. Cek internetmu, lalu coba lagi.";
 
 /** Data pengguna yang login dan semua aksinya, dipakai web dan Android. Tidak bergantung pada React. */
