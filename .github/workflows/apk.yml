@@ -1,0 +1,46 @@
+name: APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/mobile/**
+      - packages/core/**
+      - aset/animasi/**
+      - pnpm-lock.yaml
+      - .github/workflows/apk.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm --filter mobile typecheck
+      # Signed with the public debug key: for testing only, not for Google Play.
+      - run: pnpm --filter mobile run apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nyawit-apk
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
