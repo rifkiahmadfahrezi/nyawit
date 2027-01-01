@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useState } from "react";
 import { AppState, View } from "react-native";
 import { useReducedMotion } from "../motion";
+import { clearReminders } from "../reminders";
 import { supabase } from "../supabase";
 import { applyTheme, readTheme, useTheme } from "../theme";
 
@@ -20,7 +21,11 @@ export default function RootLayout() {
   const [session, setSession] = useState<Session | null>();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_, next) => setSession(next));
+    const { data } = supabase.auth.onAuthStateChange((_, next) => {
+      setSession(next);
+      // Berlaku juga kalau sesinya dicabut dari luar: pengingat akun lama tidak boleh tetap muncul.
+      if (!next) clearReminders();
+    });
     // Token hanya diperbarui otomatis saat aplikasi terbuka.
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void supabase.auth.startAutoRefresh();

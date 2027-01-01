@@ -2,14 +2,15 @@ import { STAGE_NAMES } from "@nyawit/core";
 import { DELETE_WARNING, THEME_OPTIONS, deviceTimeZone, zoneCity } from "@nyawit/data";
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { useData, useTree } from "../../../data";
-import { Tap, useSheet } from "../../../motion";
+import { useSheet } from "../../../motion";
 import { PotPicker } from "../../../pot-picker";
+import { useNotificationPermission } from "../../../reminders";
 import { Sawit } from "../../../sawit";
 import { leave, supabase } from "../../../supabase";
 import { applyTheme, readTheme, useTheme } from "../../../theme";
-import { Button, Card, Field, Icon, IconButton, Screen, Segmented, Sheet, Txt } from "../../../ui";
+import { Button, Card, Field, Icon, IconButton, LinkRow, Screen, Segmented, Sheet, Txt } from "../../../ui";
 import { useSession } from "../../_layout";
 
 export default function Pengaturan() {
@@ -17,6 +18,7 @@ export default function Pengaturan() {
   const session = useSession();
   const { profile, saveProfile } = useData();
   const tree = useTree();
+  const { permission, allow } = useNotificationPermission();
   const [sheet, setSheet] = useState<"profil" | "hapus" | null>(null);
   const [theme, setTheme] = useState(readTheme);
   const zone = deviceTimeZone();
@@ -69,15 +71,13 @@ export default function Pengaturan() {
         {zone !== profile.timezone && <Button variant="outline" label={`Pakai ${zoneCity(zone)}`} onPress={() => void saveProfile({ timezone: zone })} />}
       </Card>
 
-      <Tap
-        accessibilityRole="link"
-        onPress={() => router.push("/export")}
-        style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}
-      >
-        <Icon name="export" color={colors.muted} />
-        <Txt style={{ flex: 1, fontWeight: 600 }}>Export Data</Txt>
-        <Icon name="right" color={colors.muted} size={20} />
-      </Tap>
+      <LinkRow
+        icon="bell"
+        label="Izin notifikasi"
+        detail={permission?.granted ? "Diizinkan" : permission ? "Belum diizinkan, jadi pengingat belum bisa muncul" : undefined}
+        onPress={() => void (permission?.granted ? Linking.openSettings() : allow())}
+      />
+      <LinkRow icon="export" label="Export Data" onPress={() => router.push("/export")} />
 
       <Button variant="outline" label="Keluar" onPress={() => void leave()} />
       <Button variant="danger" label="Hapus akun" onPress={() => setSheet("hapus")} />

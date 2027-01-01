@@ -1,4 +1,4 @@
-import { type LocalDate, type Op, type QuickLogOp, applyOps, buildStreak, todayIn } from "@nyawit/core";
+import { type LocalDate, type Op, type QuickLogOp, type Reminder, applyOps, buildStreak, todayIn } from "@nyawit/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AppData, type HabitRow, type Profile, loadAppData } from "./load.ts";
 
@@ -6,6 +6,7 @@ type OpBody = Op extends infer T ? (T extends Op ? Omit<T, "id"> : never) : neve
 type Timer = { habitId: string; date: LocalDate; startedAt: number };
 type Message = { text: string; animation?: string; key: number };
 export type HabitPatch = Partial<Omit<HabitRow, "id" | "created_at">>;
+export type ReminderPatch = Partial<Omit<Reminder, "id">>;
 export type StoreState = AppData & { message: Message | null; timer: Timer | null };
 export type Store = ReturnType<typeof createStore>;
 
@@ -127,6 +128,24 @@ export function createStore({
     return !error;
   };
 
+  /** Mengubah pengingat langsung tampil. Yang baru menunggu server, karena ID-nya dibuat di sana. */
+  const saveReminder = async (id: string | null, patch: ReminderPatch) => {
+    version++;
+    if (id) set({ reminders: state.reminders.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
+    const { error } = id ? await db.from("habit_reminders").update(patch).eq("id", id) : await db.from("habit_reminders").insert(patch);
+    if (error) toast(FAILED);
+    await reload();
+    return !error;
+  };
+
+  const deleteReminder = async (id: string) => {
+    version++;
+    set({ reminders: state.reminders.filter((r) => r.id !== id) });
+    const { error } = await db.from("habit_reminders").delete().eq("id", id);
+    toast(error ? FAILED : "Pengingat dihapus.");
+    await reload();
+  };
+
   const keepTimer = (timer: Timer | null) => {
     set({ timer });
     if (timer) storage().setItem(TIMER_KEY, JSON.stringify(timer));
@@ -173,6 +192,6 @@ export function createStore({
       return () => void listeners.delete(listener);
     },
     start,
-    actions: { toast, reload, send, quickLog, freeze, saveHabit, reorder, saveProfile, startTimer, stopTimer },
+    actions: { toast, reload, send, quickLog, freeze, saveHabit, reorder, saveProfile, saveReminder, deleteReminder, startTimer, stopTimer },
   };
 }

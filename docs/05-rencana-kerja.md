@@ -30,7 +30,7 @@ Satu fase satu waktu. Web lebih dulu, karena aturan habit bisa diuji di sana seb
 - [x] Uji animasi di HP asli sebelum membuat layar lain
 - [x] Login, Hari Ini, check-in, habit, heatmap per bulan
 - [x] Onboarding, Hari Bebas, Quick Log, export, dan hapus akun
-- [ ] Pengingat terjadwal di perangkat, termasuk alur izin notifikasi
+- [x] Pengingat terjadwal di perangkat, termasuk alur izin notifikasi
 
 **Selesai saat** data di web dan Android selalu sama.
 

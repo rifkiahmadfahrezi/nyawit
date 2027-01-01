@@ -3,6 +3,7 @@ import { randomUUID } from "expo-crypto";
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Animated, AppState, View } from "react-native";
 import { usePresence } from "./motion";
+import { syncReminders } from "./reminders";
 import { Animasi } from "./sawit";
 import { supabase } from "./supabase";
 import { useTheme } from "./theme";
@@ -21,7 +22,8 @@ export function DataProvider({ initial, children }: { initial: AppData; children
   const [store] = useState(() => createStore({ db: supabase, initial, uuid: randomUUID, storage: () => localStorage }));
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const value = useMemo(() => ({ ...state, ...store.actions }), [state, store]);
-  const { message, profile } = state;
+  const { message, profile, reminders, habits, logs, today } = state;
+  useEffect(() => syncReminders({ reminders, habits, logs, today, profile }), [reminders, habits, logs, today, profile]);
   const { shown, progress } = usePresence(message);
 
   useEffect(() => {
