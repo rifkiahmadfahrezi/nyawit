@@ -5,43 +5,25 @@ import { HabitIcon, Icon } from "@/components/icon";
 import { PotPicker } from "@/components/pot-picker";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
-import type { Pot } from "@nyawit/data";
+import { ONBOARDING_STEPS, type Pot, createProfile } from "@nyawit/data";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { cn } from "@/lib/utils";
 
 const MINI = ["none", "done", "done", "partial", "done", "done", "none", "done", "done", "done", "done", "done", "done", "none", "done"];
-const STEPS = [
-  {
-    title: "Buat habit apa saja",
-    text: "Minum air, baca buku, olahraga, atau kebiasaan barumu sendiri.",
-    art: (
-      <span className="flex -space-x-1.5">
-        <HabitIcon habit={{ icon: "drop", color: "biru" }} className="size-9 rounded-full" />
-        <HabitIcon habit={{ icon: "book", color: "kuning" }} className="size-9 rounded-full" />
-        <HabitIcon habit={{ icon: "dumbbell", color: "merah" }} className="size-9 rounded-full" />
-      </span>
-    ),
-  },
-  {
-    title: "Tandai tiap hari",
-    text: "Satu ketukan cukup. Lewat sehari pun tidak apa-apa.",
-    art: (
-      <span className="flex size-12 items-center justify-center rounded-full bg-[#3E7A4C] text-white">
-        <Icon name="check" className="size-7" strokeWidth={2.6} />
-      </span>
-    ),
-  },
-  {
-    title: "Lihat progresmu",
-    text: "Kalender, streak, dan pohonmu menunjukkan seberapa jauh kamu sudah jalan.",
-    art: (
-      <span className="grid grid-cols-5 gap-1">
-        {MINI.map((s, i) => (
-          <span key={i} className={cn("size-3 rounded-[4px]", s === "done" ? "bg-bar" : s === "partial" ? "bg-partial" : "bg-track")} />
-        ))}
-      </span>
-    ),
-  },
+const ARTS = [
+  <span className="flex -space-x-1.5">
+    <HabitIcon habit={{ icon: "drop", color: "biru" }} className="size-9 rounded-full" />
+    <HabitIcon habit={{ icon: "book", color: "kuning" }} className="size-9 rounded-full" />
+    <HabitIcon habit={{ icon: "dumbbell", color: "merah" }} className="size-9 rounded-full" />
+  </span>,
+  <span className="flex size-12 items-center justify-center rounded-full bg-[#3E7A4C] text-white">
+    <Icon name="check" className="size-7" strokeWidth={2.6} />
+  </span>,
+  <span className="grid grid-cols-5 gap-1">
+    {MINI.map((s, i) => (
+      <span key={i} className={cn("size-3 rounded-[4px]", s === "done" ? "bg-bar" : s === "partial" ? "bg-partial" : "bg-track")} />
+    ))}
+  </span>,
 ];
 
 export function Onboarding() {
@@ -53,19 +35,10 @@ export function Onboarding() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim()) return setError("Kasih tahu namamu dulu, ya.");
     setBusy(true);
-    const db = supabaseBrowser();
-    const { data } = await db.auth.getUser();
-    const { error } = await db.from("profiles").insert({
-      user_id: data.user?.id,
-      name: name.trim(),
-      pot,
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta",
-    });
-    // 23505: profil sudah dibuat dari tab atau perangkat lain.
-    if (!error || error.code === "23505") return location.assign("/");
-    setError("Belum kesimpan. Cek internetmu, lalu coba lagi.");
+    const problem = await createProfile(supabaseBrowser(), name, pot);
+    if (!problem) return location.assign("/");
+    setError(problem);
     setBusy(false);
   }
 
@@ -84,10 +57,10 @@ export function Onboarding() {
             <p className="mt-2 text-muted-foreground">Kamu cuma perlu tandai tiap hari. Sisanya kami urus.</p>
           </header>
           <ul className="flex flex-col gap-3">
-            {STEPS.map(({ title, text, art }) => (
+            {ONBOARDING_STEPS.map(({ title, text }, i) => (
               <li key={title} className="flex items-center gap-4 rounded-card border bg-card p-3">
                 <span aria-hidden className="flex h-20 w-24 shrink-0 items-center justify-center rounded-button bg-tint">
-                  {art}
+                  {ARTS[i]}
                 </span>
                 <span>
                   <span className="block text-base font-bold">{title}</span>

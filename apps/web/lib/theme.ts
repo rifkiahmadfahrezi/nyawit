@@ -1,4 +1,5 @@
-export type Theme = "terang" | "gelap" | "sistem";
+import type { Theme } from "@nyawit/data";
+
 export const THEME_KEY = "nyawit-tema";
 
 // Dijalankan sebelum halaman tampil, supaya tema gelap tidak berkedip putih. Dipanggil lagi saat tema diganti.
