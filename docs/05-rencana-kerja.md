@@ -15,13 +15,13 @@ Satu fase satu waktu. Web lebih dulu, karena aturan habit bisa diuji di sana seb
 
 ## Fase 2: Web online
 
-- [ ] Onboarding: nama dan warna pot
-- [ ] Fungsi server untuk aksi check-in, Quick Log, dan Hari Bebas
-- [ ] Hari Ini: check-in, tambah jumlah, timer durasi, catatan, Quick Log
-- [ ] Buat, edit, urutkan, arsipkan habit
-- [ ] Detail: streak, Hari Bebas, heatmap setahun
-- [ ] Pohon 7 tahap dengan animasi
-- [ ] Tema terang dan gelap, export data, hapus akun
+- [x] Onboarding: nama dan warna pot
+- [x] Fungsi server untuk aksi check-in, Quick Log, dan Hari Bebas
+- [x] Hari Ini: check-in, tambah jumlah, timer durasi, catatan, Quick Log
+- [x] Buat, edit, urutkan, arsipkan habit
+- [x] Detail: streak, Hari Bebas, heatmap setahun
+- [x] Pohon 7 tahap dengan animasi
+- [x] Tema terang dan gelap, export data, hapus akun
 
 **Selesai saat** pemilik proyek bisa memakainya setiap hari.
 

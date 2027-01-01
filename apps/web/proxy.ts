@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
-const GUEST_PAGES = ["/masuk", "/daftar", "/lupa-sandi"];
+const GUEST_PAGES = ["/halo", "/masuk", "/daftar", "/lupa-sandi"];
 
 /** Memperbarui sesi dan mengarahkan pengguna. Pengaman datanya tetap RLS di database. */
 export async function proxy(request: NextRequest) {
@@ -27,9 +27,9 @@ export async function proxy(request: NextRequest) {
   const isGuestPage = GUEST_PAGES.includes(pathname);
   if (pathname === "/auth/callback" || Boolean(data?.claims) !== isGuestPage) return response;
 
-  const redirect = NextResponse.redirect(new URL(isGuestPage ? "/" : "/masuk", request.url));
+  const redirect = NextResponse.redirect(new URL(isGuestPage ? "/" : pathname === "/" ? "/halo" : "/masuk", request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
   return redirect;
 }
 
-export const config = { matcher: ["/((?!_next/|.*\\.(?:svg|png|ico|lottie)$).*)"] };
+export const config = { matcher: ["/((?!_next/|.*\\.(?:svg|png|ico|lottie|wasm)$).*)"] };

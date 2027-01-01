@@ -20,3 +20,6 @@ export function treeStage(activeDays: number): { stage: number; daysToNext: numb
   const next = STAGE_THRESHOLDS[stage];
   return { stage, daysToNext: next === undefined ? null : next - activeDays };
 }
+
+/** Nama tahap 1 sampai 7. */
+export const STAGE_NAMES = ["Bibit", "Kecambah", "Pohon muda", "Pohon berbuah", "Pohon rimbun", "Sawit dewasa", "Sawit besar"] as const;

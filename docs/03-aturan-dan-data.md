@@ -30,6 +30,7 @@ Gabungan PRD v1 dan konsep v2. Baris yang dulu bertanda [usulan] sudah disetujui
 - Pengguna mengetik bebas, misalnya "makan junk food". Kalau namanya belum ada, habit `avoid` dengan jadwal `adhoc` dibuat otomatis.
 - Nama yang sama digabung ke habit yang ada. Bandingkan setelah spasi dirapikan dan huruf dikecilkan.
 - Kejadian kedua di hari yang sama menambah `value`, karena log unik per habit dan tanggal.
+- Habit `avoid` yang sudah diarsipkan aktif lagi kalau namanya dicatat lewat Quick Log.
 - Habit `avoid` tidak tampil di daftar "Hari Ini". Streak-nya adalah jumlah hari bersih sejak kejadian terakhir.
 
 ## Contoh untuk unit test
@@ -50,7 +51,7 @@ Uji juga: token tidak melebihi 2, aksi dengan ID sama yang dikirim dua kali hany
 
 Skema yang berlaku ada di `supabase/migrations`. Tabelnya: `profiles`, `habits`, `habit_logs`, `habit_reminders`, dan `sync_ops`.
 
-RLS aktif di semua tabel dengan syarat `user_id = (select auth.uid())`. Klien hanya bisa membaca `habit_logs` dan `sync_ops`. Penulisannya lewat fungsi server yang dibuat di Fase 2, karena mencatat ID aksi dan mengubah `habit_logs` harus terjadi dalam satu transaksi.
+RLS aktif di semua tabel dengan syarat `user_id = (select auth.uid())`. Klien hanya bisa membaca `habit_logs` dan `sync_ops`. Penulisannya lewat fungsi `apply_ops` (check-in, catatan, Quick Log) dan Edge Function `hari-bebas`, karena mencatat ID aksi dan mengubah `habit_logs` harus terjadi dalam satu transaksi.
 
 Tahap pohon dan jumlah hari aktif tidak disimpan. Keduanya dihitung dari `habit_logs`.
 
