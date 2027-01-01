@@ -1,16 +1,15 @@
 "use client";
 
 import { type HabitInput, validateHabit } from "@nyawit/core";
+import { HABIT_ICONS, type HabitRow, type IconName, TONES, dayName } from "@nyawit/data";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { useData } from "@/components/data";
-import { HABIT_ICONS, Icon, type IconName, TONES } from "@/components/icon";
+import { Icon } from "@/components/icon";
 import { BackHeader, Segmented } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/number-field";
 import { TextField } from "@/components/ui/text-field";
-import { dayName } from "@/lib/format";
-import type { HabitRow } from "@/lib/load";
 
 const TONE_NAMES = { hijau: "Hijau", biru: "Biru", kuning: "Kuning", merah: "Merah", ungu: "Ungu" };
 

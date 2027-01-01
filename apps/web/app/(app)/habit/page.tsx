@@ -1,6 +1,7 @@
 "use client";
 
 import { buildStreak, cleanDays } from "@nyawit/core";
+import { type HabitRow, scheduleText } from "@nyawit/data";
 import Link from "next/link";
 import { useState } from "react";
 import { useData } from "@/components/data";
@@ -8,8 +9,6 @@ import { HabitIcon, Icon } from "@/components/icon";
 import { StreakBadge } from "@/components/ui-bits";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { scheduleText } from "@/lib/format";
-import type { HabitRow } from "@/lib/load";
 import { cn } from "@/lib/utils";
 
 export default function SemuaHabit() {

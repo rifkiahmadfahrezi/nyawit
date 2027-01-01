@@ -5,7 +5,7 @@ import { HabitIcon, Icon } from "@/components/icon";
 import { PotPicker } from "@/components/pot-picker";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
-import type { Pot } from "@/lib/load";
+import type { Pot } from "@nyawit/data";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { cn } from "@/lib/utils";
 

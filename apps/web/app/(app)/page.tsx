@@ -1,17 +1,17 @@
 "use client";
 
 import { STAGE_NAMES } from "@nyawit/core";
+import { formatDate, stageHint } from "@nyawit/data";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { useData, useTree } from "@/components/data";
-import { TreeDialog, stageHint } from "@/components/dialogs";
+import { TreeDialog } from "@/components/dialogs";
 import { HabitCard } from "@/components/habit-card";
 import { Icon } from "@/components/icon";
 import { Sawit } from "@/components/sawit";
 import { Bar, Card } from "@/components/ui-bits";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const IDEAS = ["Minum air putih", "Jalan 15 menit", "Tidur lebih awal"];

@@ -1,10 +1,11 @@
 "use client";
 
 import { MAX_TOKENS, buildStreak, canFreeze, cleanDays, consistency, isReached, isScheduled } from "@nyawit/core";
+import { findLog, formatDate, scheduleText } from "@nyawit/data";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { findLog, useData } from "@/components/data";
+import { useData } from "@/components/data";
 import { AmountDialog, FreezeDialog, NoteDialog } from "@/components/dialogs";
 import { Elapsed } from "@/components/habit-card";
 import { HabitMissing } from "@/components/habit-missing";
@@ -12,7 +13,6 @@ import { Heatmap } from "@/components/heatmap";
 import { HabitIcon, Icon } from "@/components/icon";
 import { BackHeader, Bar, Card } from "@/components/ui-bits";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { formatDate, scheduleText } from "@/lib/format";
 
 export default function DetailHabit() {
   const { id } = useParams<{ id: string }>();

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@nyawit/data";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -14,16 +15,6 @@ const COPY: Record<Mode, { title: string; text: string; submit: string }> = {
   lupa: { title: "Lupa kata sandi?", text: "Santai. Kami kirim tautan buat bikin yang baru.", submit: "Kirim tautan" },
   baru: { title: "Kata sandi baru", text: "Bikin yang gampang kamu ingat.", submit: "Simpan" },
 };
-
-const ERRORS: Record<string, string> = {
-  invalid_credentials: "Email atau kata sandinya belum cocok.",
-  email_not_confirmed: "Emailmu belum dikonfirmasi. Cek kotak masuk dulu, ya.",
-  weak_password: "Kata sandinya terlalu gampang ditebak. Coba yang lebih panjang.",
-  same_password: "Itu kata sandi yang lama. Coba yang lain.",
-  over_email_send_rate_limit: "Emailnya baru saja dikirim. Tunggu sebentar, lalu coba lagi.",
-  over_request_rate_limit: "Terlalu banyak percobaan. Istirahat sebentar, ya.",
-};
-const errorText = (code?: string) => ERRORS[code ?? ""] ?? "Ada yang nyangkut di sisi kami. Coba lagi sebentar lagi.";
 
 export function AuthForm({ mode, linkFailed = false }: { mode: Mode; linkFailed?: boolean }) {
   const copy = COPY[mode];
