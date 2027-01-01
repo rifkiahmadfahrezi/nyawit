@@ -1,7 +1,7 @@
 "use client";
 
-import { MAX_TOKENS, buildStreak, canFreeze, cleanDays, consistency, isReached, isScheduled } from "@nyawit/core";
-import { findLog, formatDate, scheduleText } from "@nyawit/data";
+import { MAX_TOKENS } from "@nyawit/core";
+import { formatDate, habitDetail, scheduleText } from "@nyawit/data";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -21,28 +21,9 @@ export default function DetailHabit() {
   const habit = habits.find((h) => h.id === id);
   if (!habit) return <HabitMissing />;
 
-  const own = logs.filter((l) => l.habit_id === id);
-  const log = findLog(own, id, today);
-  const value = log?.value ?? 0;
-  const unit = habit.unit ?? (habit.polarity === "avoid" ? "kali" : "");
-  const avoid = habit.polarity === "avoid";
-  const frozen = log?.status === "freeze";
+  const { own, log, value, target, unit, avoid, frozen, streak, best, tokens, clean, freezable, freezeReason, todayText, stats, recent } = habitDetail(habit, { logs, today, profile });
   const running = timer?.habitId === id;
-  const { streak, best, tokens } = buildStreak(habit, own, today);
-  const clean = cleanDays(habit, own, today);
-  const percent = consistency([habit], own, today, profile.timezone);
-  const freezable = !habit.archived_at && canFreeze(habit, own, today);
-  const freezeReason = !tokens
-    ? "Streak 7 hari dapat 1 Hari Bebas."
-    : frozen
-      ? "Sudah dipakai untuk hari ini."
-      : isReached(habit, log)
-        ? "Hari ini sudah tercapai, simpan saja."
-        : !isScheduled(habit, today)
-          ? "Hari ini memang nggak ada jadwal."
-          : null;
   const add = (delta: number) => send({ kind: "add", habit_id: id, date: today, delta });
-  const recent = own.filter((l) => l.value > 0 || l.note || l.status === "freeze").sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 7);
   const close = () => setDialog(null);
 
   return (
@@ -68,7 +49,7 @@ export default function DetailHabit() {
             <Icon name={avoid ? "leaf" : "flame"} className="size-7" />
           </span>
           <p className="min-w-0 flex-1 text-[13px] leading-[18px] font-normal text-muted-foreground">
-            <span className="block text-[40px] leading-11 font-extrabold text-foreground tabular-nums">{avoid ? (clean ?? 0) : streak}</span>
+            <span className="block text-[40px] leading-11 font-extrabold text-foreground tabular-nums">{avoid ? clean : streak}</span>
             {avoid ? "hari bersih" : "hari beruntun"}
             {!avoid && <span className="block font-semibold text-amber-text">Terbaik: {best} hari</span>}
           </p>
@@ -106,20 +87,10 @@ export default function DetailHabit() {
           <div>
             <h2 className="font-bold">Hari ini</h2>
             <p className="text-[13px] leading-[18px] font-normal text-muted-foreground tabular-nums">
-              {frozen
-                ? "Lagi Hari Bebas. Kalau berubah pikiran, tokennya balik lagi."
-                : avoid
-                  ? value
-                    ? `Kejadian ${value} kali.`
-                    : "Masih bersih."
-                  : habit.type === "boolean"
-                    ? value
-                      ? "Selesai."
-                      : "Belum selesai."
-                    : `${value} dari ${habit.target_value} ${unit}.${value < habit.target_value! ? ` Sisa ${habit.target_value! - value} ${unit}.` : " Target tercapai."}`}
+              {todayText}
             </p>
           </div>
-          {habit.type !== "boolean" && !frozen && <Bar ratio={value / habit.target_value!} track="h-2" className="bg-tone" />}
+          {habit.type !== "boolean" && !frozen && <Bar ratio={value / target} track="h-2" className="bg-tone" />}
           <div className="flex flex-wrap gap-2">
             {frozen ? (
               <Button size="sm" variant="outline" onClick={() => send({ kind: "set", habit_id: id, date: today, value })}>
@@ -173,12 +144,9 @@ export default function DetailHabit() {
       </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:gap-4">
-        <Stat value={String(avoid ? own.reduce((sum, l) => sum + l.value, 0) : own.filter((l) => isReached(habit, l)).length)} label={avoid ? "total kejadian" : "total hari tercapai"} />
-        {avoid ? (
-          <Stat value={String(own.filter((l) => l.value > 0).length)} label="hari dengan kejadian" />
-        ) : (
-          <Stat value={percent === null ? "–" : `${percent}%`} label="konsistensi 30 hari" />
-        )}
+        {stats.map((stat) => (
+          <Stat key={stat.label} {...stat} />
+        ))}
       </div>
 
       <Card className="pb-2">
@@ -189,14 +157,10 @@ export default function DetailHabit() {
               <li key={l.date} className="flex min-h-14 items-center gap-3 py-2">
                 <span className="w-14 shrink-0 text-sm font-bold tabular-nums">{formatDate(l.date, { day: "numeric", month: "short" })}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block leading-5 font-semibold">
-                    {l.status === "freeze" ? "Istirahat" : habit.type === "boolean" && !avoid ? (l.value ? "Selesai" : "Belum selesai") : `${l.value} ${unit}`}
-                  </span>
-                  <span className="block text-[13px] leading-[18px] font-normal break-words text-muted-foreground">
-                    {l.note ?? (l.status === "freeze" ? "Streak dilindungi" : !avoid && !isReached(habit, l) ? "Belum sampai target" : null)}
-                  </span>
+                  <span className="block leading-5 font-semibold">{l.title}</span>
+                  <span className="block text-[13px] leading-[18px] font-normal break-words text-muted-foreground">{l.detail}</span>
                 </span>
-                {l.status === "freeze" && (
+                {l.freeze && (
                   <span className="flex h-7 items-center gap-1 rounded-full bg-freeze px-2.5 text-xs font-bold text-freeze-text">
                     <Icon name="snow" className="size-3.5" />
                     Hari Bebas

@@ -1,14 +1,10 @@
 "use client";
 
 import { type DayStatus, type HabitLog, addDays, dayStatus, habitStart, isoWeekday } from "@nyawit/core";
-import { type HabitRow, formatDate } from "@nyawit/data";
+import { type HabitRow, STATUS_NAMES, formatDate, legendFor } from "@nyawit/data";
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
-
-const LABELS: Record<Exclude<DayStatus, "none">, string> = {
-  done: "Selesai", partial: "Sebagian", freeze: "Hari Bebas", missed: "Bolong", slip: "Kejadian", clean: "Bersih",
-};
 
 // Bentuk isinya juga beda, supaya status tidak hanya dibedakan dengan warna.
 const STYLES: Record<DayStatus, string> = {
@@ -53,8 +49,8 @@ export function Heatmap({ habit, logs, today, timeZone }: { habit: HabitRow; log
     return { weeks, counts };
   }, [habit, logs, today, timeZone]);
 
-  const legend = (habit.polarity === "avoid" ? ["clean", "slip"] : ["done", "partial", "freeze", "missed"]) as (keyof typeof LABELS)[];
-  const summary = legend.map((s) => `${LABELS[s]} ${counts[s] ?? 0} hari`).join(", ");
+  const legend = legendFor(habit);
+  const summary = legend.map((s) => `${STATUS_NAMES[s]} ${counts[s] ?? 0} hari`).join(", ");
   return (
     <div>
       <div ref={scroller} tabIndex={0} role="img" aria-label={`Riwayat setahun terakhir. ${summary}.`} className="overflow-x-auto pb-2">
@@ -73,7 +69,7 @@ export function Heatmap({ habit, logs, today, timeZone }: { habit: HabitRow; log
                     <Cell
                       key={date}
                       status={status}
-                      title={`${formatDate(date, { day: "numeric", month: "long", year: "numeric" })}${status === "none" ? "" : `: ${LABELS[status]}`}`}
+                      title={`${formatDate(date, { day: "numeric", month: "long", year: "numeric" })}${status === "none" ? "" : `: ${STATUS_NAMES[status]}`}`}
                     />
                   ),
                 )}
@@ -86,7 +82,7 @@ export function Heatmap({ habit, logs, today, timeZone }: { habit: HabitRow; log
         {legend.map((status) => (
           <li key={status} className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
             <Cell status={status} />
-            {LABELS[status]}
+            {STATUS_NAMES[status]}
           </li>
         ))}
       </ul>

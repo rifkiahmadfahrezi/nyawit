@@ -31,3 +31,22 @@ export function todayIn(timeZone: string, now: Date = new Date()): LocalDate {
   const get = (type: string) => parts.find((p) => p.type === type)!.value;
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+/** Bulan sebelum atau sesudah `month`, format `YYYY-MM`. */
+export function addMonths(month: string, months: number): string {
+  const [year, index] = month.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(year, index - 1 + months, 1)).toISOString().slice(0, 7);
+}
+
+/** Kalender satu bulan, satu baris per minggu mulai Senin. `null` untuk sel di luar bulan itu. */
+export function monthWeeks(month: string): (LocalDate | null)[][] {
+  const first = `${month}-01`;
+  const offset = isoWeekday(first) - 1;
+  const length = daysBetween(first, `${addMonths(month, 1)}-01`);
+  return Array.from({ length: Math.ceil((offset + length) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, day) => {
+      const index = week * 7 + day - offset;
+      return index < 0 || index >= length ? null : addDays(first, index);
+    }),
+  );
+}
