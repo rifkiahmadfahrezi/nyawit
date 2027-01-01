@@ -33,6 +33,14 @@ Gabungan PRD v1 dan konsep v2. Baris yang dulu bertanda [usulan] sudah disetujui
 - Habit `avoid` yang sudah diarsipkan aktif lagi kalau namanya dicatat lewat Quick Log.
 - Habit `avoid` tidak tampil di daftar "Hari Ini". Streak-nya adalah jumlah hari bersih sejak kejadian terakhir.
 
+## Pengingat
+
+- Hanya untuk habit `build` yang aktif, dan hanya muncul di Android. Jadwalnya dipasang di perangkat, tidak lewat server.
+- Jamnya mengikuti jam HP. Hari bawaannya mengikuti jadwal habit, lalu disimpan sendiri. `days` kosong berarti tiap hari.
+- Habit yang sudah tercapai atau Hari Bebas tidak diingatkan lagi pada hari itu. Check-in dari web baru diketahui HP setelah aplikasinya dibuka.
+- Semua jadwal dihapus dari HP saat keluar akun.
+- Izin alarm bersifat pilihan. Tanpa izin itu, Android boleh menunda pengingat, dan penghemat baterai di sebagian HP (terbukti di TECNO) menahannya sampai aplikasi dibuka.
+
 ## Contoh untuk unit test
 
 Habit harian dengan target 1:

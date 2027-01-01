@@ -10,7 +10,7 @@ import { MonthHeatmap } from "../../../../month-heatmap";
 import { Bump, Tap } from "../../../../motion";
 import { AmountSheet, FreezeSheet, NoteSheet } from "../../../../sheets";
 import { useTheme, useTone } from "../../../../theme";
-import { BackHeader, Bar, Button, Card, HabitIcon, Icon, IconButton, Screen, Txt } from "../../../../ui";
+import { BackHeader, Bar, Button, Card, HabitIcon, Icon, IconButton, LinkRow, Screen, Txt } from "../../../../ui";
 
 export default function DetailHabit() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,7 +21,7 @@ export default function DetailHabit() {
 function Detail({ habit }: { habit: HabitRow }) {
   const theme = useTheme();
   const tone = useTone(habit.color);
-  const { logs, today, profile, send, timer, startTimer, stopTimer } = useData();
+  const { logs, reminders, today, profile, send, timer, startTimer, stopTimer } = useData();
   const [sheet, setSheet] = useState<"jumlah" | "catatan" | "bebas" | null>(null);
   const { own, log, value, target, unit, avoid, frozen, streak, best, tokens, clean, freezable, freezeReason, todayText, stats, recent } = habitDetail(habit, { logs, today, profile });
   const running = timer?.habitId === habit.id;
@@ -193,6 +193,15 @@ function Detail({ habit }: { habit: HabitRow }) {
         )}
       </Card>
       <Button variant="outline" icon={log?.note ? "pencil" : "plus"} label={log?.note ? "Ubah catatan hari ini" : "Tambah catatan hari ini"} onPress={() => setSheet("catatan")} />
+
+      {!avoid && !habit.archived_at && (
+        <LinkRow
+          icon="bell"
+          label="Pengingat"
+          detail={reminders.filter((r) => r.habit_id === habit.id && r.enabled).map((r) => r.time).join(", ") || "Belum ada yang nyala"}
+          onPress={() => router.push(`/habit/${habit.id}/pengingat`)}
+        />
+      )}
 
       {sheet === "jumlah" && <AmountSheet habit={habit} current={value} onClose={close} />}
       {sheet === "catatan" && <NoteSheet habit={habit} current={log?.note ?? ""} onClose={close} />}

@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { HABIT_ICONS, type HabitRow, ICONS, type IconName } from "@nyawit/data";
+import { HABIT_ICONS, type HabitRow, ICONS, type IconName, dayName } from "@nyawit/data";
 import { router } from "expo-router";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import { Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, type TextProps, View, type ScrollViewProps, type ViewProps } from "react-native";
@@ -230,6 +230,58 @@ export function RadioRow({ label, detail, checked, onPress }: { label: string; d
           </Txt>
         )}
       </View>
+    </Tap>
+  );
+}
+
+/** Tujuh lingkaran hari, 1 = Senin sampai 7 = Minggu. */
+export function DayPicker({ value, onChange }: { value: number[]; onChange: (days: number[]) => void }) {
+  const theme = useTheme();
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 }}>
+      {[1, 2, 3, 4, 5, 6, 7].map((day) => {
+        const checked = value.includes(day);
+        return (
+          <Tap
+            key={day}
+            accessibilityRole="checkbox"
+            accessibilityLabel={dayName(day)}
+            accessibilityState={{ checked }}
+            onPress={() => onChange(checked ? value.filter((d) => d !== day) : [...value, day])}
+            style={{
+              width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22, borderWidth: checked ? 2 : 1.5,
+              borderColor: checked ? theme.primary : theme.border, backgroundColor: checked ? theme.tint : theme.surface,
+            }}
+          >
+            <Txt size="caption" color={checked ? theme.primaryDark : theme.text} style={{ fontWeight: checked ? 700 : 500 }}>
+              {dayName(day)}
+            </Txt>
+          </Tap>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Baris selebar layar yang membuka layar atau setelan lain. */
+export function LinkRow({ icon, label, detail, onPress }: { icon: IconName; label: string; detail?: string; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Tap
+      accessibilityRole="link"
+      onPress={onPress}
+      style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface }}
+    >
+      <Icon name={icon} color={theme.muted} />
+      <View style={{ flex: 1 }}>
+        <Txt style={{ fontWeight: 600 }}>{label}</Txt>
+        {detail && (
+          <Txt size="caption" color={theme.muted}>
+            {detail}
+          </Txt>
+        )}
+      </View>
+      <Icon name="right" color={theme.muted} size={20} />
     </Tap>
   );
 }

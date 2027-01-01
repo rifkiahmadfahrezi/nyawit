@@ -5,7 +5,7 @@ export const findLog = (logs: HabitLog[], habitId: string, date: LocalDate) =>
   logs.find((l) => l.habit_id === habitId && l.date === date);
 
 /** Ringkasan pohon dan hari ini, dipakai kartu pohon di beberapa layar. */
-export function treeSummary({ habits, logs, today, profile }: AppData) {
+export function treeSummary({ habits, logs, today, profile }: Pick<AppData, "habits" | "logs" | "today" | "profile">) {
   const active = habits.filter((h) => h.polarity === "build" && !h.archived_at);
   const due = active.filter((h) => isScheduled(h, today));
   const counted = due.filter((h) => findLog(logs, h.id, today)?.status !== "freeze");

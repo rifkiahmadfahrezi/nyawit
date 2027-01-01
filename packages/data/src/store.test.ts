@@ -8,7 +8,7 @@ const habit: HabitRow = {
   frequency_days: null, created_at: "2027-01-01T00:00:00Z", icon: null, color: null, sort_order: 1, archived_at: null,
 };
 const initial: AppData = {
-  profile: { user_id: "u", name: "Uji", pot: "biru", timezone: "Asia/Jakarta" }, habits: [habit], logs: [], today: "2027-01-01",
+  profile: { user_id: "u", name: "Uji", pot: "biru", timezone: "Asia/Jakarta" }, habits: [habit], logs: [], reminders: [], today: "2027-01-01",
 };
 
 /** Server tiruan: mencatat aksi yang diterima, dan `rpc` bisa dibuat gagal. */

@@ -18,8 +18,8 @@ export async function createProfile(db: SupabaseClient, name: string, pot: Pot):
 
 /** File export: semua data sebagai JSON, atau riwayat satu habit sebagai CSV kalau `habitId` diisi. */
 export async function exportFile(db: SupabaseClient, habitId?: string): Promise<{ name: string; type: string; content: string }> {
-  const [data, reminders] = await Promise.all([loadAppData(db), db.from("habit_reminders").select("*")]);
-  if (!data || reminders.error) throw new Error("gagal memuat");
+  const data = await loadAppData(db);
+  if (!data) throw new Error("gagal memuat");
   if (habitId === undefined) {
     const content = {
       versi: 1,
@@ -27,7 +27,7 @@ export async function exportFile(db: SupabaseClient, habitId?: string): Promise<
       profil: data.profile,
       habit: data.habits,
       riwayat: data.logs,
-      pengingat: reminders.data,
+      pengingat: data.reminders,
     };
     return { name: `nyawit-${data.today}.json`, type: "application/json", content: JSON.stringify(content, null, 2) };
   }

@@ -1,6 +1,6 @@
 import { type HabitInput, validateHabit } from "@nyawit/core";
 import {
-  FREQUENCY_OPTIONS, HABIT_ICONS, type HabitPatch, type HabitRow, type IconName, TONES, TONE_NAMES, TYPE_OPTIONS, dayName, draftInput, habitDraft,
+  FREQUENCY_OPTIONS, HABIT_ICONS, type HabitPatch, type HabitRow, type IconName, TONES, TONE_NAMES, TYPE_OPTIONS, draftInput, habitDraft,
 } from "@nyawit/data";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -8,7 +8,7 @@ import { KeyboardAvoidingView, View } from "react-native";
 import { useData } from "./data";
 import { FadeIn, Pop, Tap } from "./motion";
 import { TONE_DOTS, useTheme } from "./theme";
-import { BackHeader, Button, ErrorText, Field, Icon, Screen, Segmented, Txt } from "./ui";
+import { BackHeader, Button, DayPicker, ErrorText, Field, Icon, Screen, Segmented, Txt } from "./ui";
 
 export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialName?: string }) {
   const theme = useTheme();
@@ -130,28 +130,7 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
             <Segmented label="Frekuensi" value={draft.frequency} onChange={(next) => change({ frequency: next })} options={FREQUENCY_OPTIONS} />
             {draft.frequency === "custom" && (
               <FadeIn style={{ gap: 8 }}>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 }}>
-                  {[1, 2, 3, 4, 5, 6, 7].map((day) => {
-                    const checked = days.includes(day);
-                    return (
-                      <Tap
-                        key={day}
-                        accessibilityRole="checkbox"
-                        accessibilityLabel={dayName(day)}
-                        accessibilityState={{ checked }}
-                        onPress={() => change({ days: checked ? days.filter((d) => d !== day) : [...days, day] })}
-                        style={{
-                          width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22, borderWidth: checked ? 2 : 1.5,
-                          borderColor: checked ? theme.primary : theme.border, backgroundColor: checked ? theme.tint : theme.surface,
-                        }}
-                      >
-                        <Txt size="caption" color={checked ? theme.primaryDark : theme.text} style={{ fontWeight: checked ? 700 : 500 }}>
-                          {dayName(day)}
-                        </Txt>
-                      </Tap>
-                    );
-                  })}
-                </View>
+                <DayPicker value={days} onChange={(next) => change({ days: next })} />
                 {errors.frequency_days && <ErrorText>{errors.frequency_days}</ErrorText>}
               </FadeIn>
             )}
