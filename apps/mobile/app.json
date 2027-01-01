@@ -14,7 +14,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.nyawit.app"
+      "package": "com.nyawit.app",
+      "allowBackup": false
     },
     "platforms": [
       "android"
