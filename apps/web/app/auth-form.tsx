@@ -4,6 +4,8 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 
+const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
+
 type Mode = "masuk" | "daftar" | "lupa" | "baru";
 
 const COPY: Record<Mode, { title: string; text: string; submit: string }> = {
@@ -113,7 +115,7 @@ export function AuthForm({ mode, linkFailed = false }: { mode: Mode; linkFailed?
           <button className="button" disabled={busy}>
             {busy ? "Sebentar…" : copy.submit}
           </button>
-          {(mode === "masuk" || mode === "daftar") && (
+          {GOOGLE && (mode === "masuk" || mode === "daftar") && (
             <button className="button secondary" type="button" onClick={google} disabled={busy}>
               Lanjut dengan Google
             </button>

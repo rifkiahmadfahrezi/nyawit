@@ -3,8 +3,11 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const GUEST_PAGES = ["/halo", "/masuk", "/daftar", "/lupa-sandi"];
 
+// Sengaja middleware.ts, bukan proxy.ts: proxy selalu jalan di Node.js, dan dukungannya di
+// Cloudflare lewat OpenNext masih eksperimental. Versi edge ini didukung penuh.
+
 /** Memperbarui sesi dan mengarahkan pengguna. Pengaman datanya tetap RLS di database. */
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -10,7 +10,7 @@ export async function supabaseServer() {
         try {
           for (const { name, value, options } of items) store.set(name, value, options);
         } catch {
-          // Server Component tidak bisa menulis cookie; proxy.ts yang memperbarui sesi.
+          // Server Component tidak bisa menulis cookie; middleware.ts yang memperbarui sesi.
         }
       },
     },

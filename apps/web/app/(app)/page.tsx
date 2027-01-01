@@ -138,11 +138,14 @@ function QuickLog() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const name = String(new FormData(form).get("nama") ?? "").trim();
+    const input = event.currentTarget.elements.namedItem("nama") as HTMLInputElement;
+    const name = input.value.trim();
     if (!name) return;
     setBusy(true);
-    if (await quickLog(name)) form.reset();
+    // Dikosongkan sebelum menunggu server, supaya ketikan berikutnya tidak ikut terhapus.
+    input.value = "";
+    const ok = await quickLog(name);
+    if (!ok && !input.value) input.value = name;
     setBusy(false);
   }
 

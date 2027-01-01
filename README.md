@@ -18,6 +18,19 @@ Butuh Node 22.18 ke atas, pnpm, dan Docker.
 | `pnpm test:db` | Test penguncian data dan fungsi server, butuh Supabase lokal |
 | `pnpm typecheck` | Cek tipe semua paket |
 
+## Deploy
+
+Produksi: https://nyawit.rifkiaf589.workers.dev, dengan proyek Supabase `ilfvmacdizeigngalsrv` (Singapura).
+
+| Yang berubah | Perintah |
+| --- | --- |
+| Web | `pnpm --filter web run deploy`, butuh `apps/web/.env.deploy` dan `wrangler login` |
+| Skema | `pnpm supabase db push --remote=ilfvmacdizeigngalsrv` |
+| Fungsi Hari Bebas, termasuk saat aturan di `packages/core` berubah | `pnpm supabase functions deploy hari-bebas --remote=ilfvmacdizeigngalsrv --use-api` |
+| Setelan login di `supabase/config.toml` | `pnpm supabase config push --remote=ilfvmacdizeigngalsrv` |
+
+Kalau web dan skema berubah bersamaan, kirim skemanya dulu.
+
 ## Isi
 
 | Lokasi | Isi |

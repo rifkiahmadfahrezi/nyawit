@@ -14,3 +14,5 @@ supabase/.branches/
 .DS_Store
 apps/web/public/animasi/
 apps/web/public/*.wasm
+.open-next/
+.wrangler/

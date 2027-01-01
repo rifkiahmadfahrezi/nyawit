@@ -130,7 +130,7 @@ export function DataProvider({ initial, children }: { initial: AppData; children
         name,
       });
       toast(ok ? "Tercatat. Nggak apa-apa, hari bersihnya mulai lagi dari sini." : FAILED);
-      if (ok) await reload();
+      if (ok) void reload();
       return ok;
     },
     [push, reload, toast],

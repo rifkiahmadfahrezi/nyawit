@@ -40,3 +40,15 @@ secret = "env(GOOGLE_CLIENT_SECRET)"
 
 [functions.hari-bebas]
 verify_jwt = true
+
+# Setelan proyek cloud, dikirim dengan `supabase config push --remote=ilfvmacdizeigngalsrv`.
+[remotes.production]
+project_id = "ilfvmacdizeigngalsrv"
+
+[remotes.production.auth]
+site_url = "https://nyawit.rifkiaf589.workers.dev"
+additional_redirect_urls = ["https://nyawit.rifkiaf589.workers.dev/auth/callback"]
+
+# Nyalakan setelah OAuth client Google ada.
+[remotes.production.auth.external.google]
+enabled = false
