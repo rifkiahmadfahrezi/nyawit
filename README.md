@@ -20,7 +20,7 @@ Butuh Node 22.18 ke atas, pnpm, dan Docker.
 
 ## Deploy
 
-Produksi: https://nyawit.rifkiaf589.workers.dev, dengan proyek Supabase `ilfvmacdizeigngalsrv` (Singapura).
+Produksi: https://nyawit.rifkiaf.com, dengan proyek Supabase `ilfvmacdizeigngalsrv` (Singapura).
 
 | Yang berubah | Perintah |
 | --- | --- |

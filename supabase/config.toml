@@ -46,8 +46,8 @@ verify_jwt = true
 project_id = "ilfvmacdizeigngalsrv"
 
 [remotes.production.auth]
-site_url = "https://nyawit.rifkiaf589.workers.dev"
-additional_redirect_urls = ["https://nyawit.rifkiaf589.workers.dev/auth/callback"]
+site_url = "https://nyawit.rifkiaf.com"
+additional_redirect_urls = ["https://nyawit.rifkiaf.com/auth/callback", "https://nyawit.rifkiaf589.workers.dev/auth/callback"]
 
 # Nyalakan setelah OAuth client Google ada.
 [remotes.production.auth.external.google]
