@@ -1,4 +1,5 @@
-import { useColorScheme } from "react-native";
+import type { Theme } from "@nyawit/data";
+import { Appearance, useColorScheme } from "react-native";
 
 // Nilainya sama dengan desain/tokens.css dan apps/web/app/globals.css.
 const light = {
@@ -32,3 +33,16 @@ export const useTone = (color: string | null) => {
   const { tones } = useTheme();
   return tones[color ?? "hijau"] ?? tones.hijau!;
 };
+
+const THEME_KEY = "nyawit-tema";
+const SCHEMES = { terang: "light", gelap: "dark", sistem: "unspecified" } as const;
+
+/** Tema pilihan pengguna di HP ini. `localStorage` dipasang oleh supabase.ts. */
+export const readTheme = (): Theme => {
+  const saved = localStorage.getItem(THEME_KEY);
+  return saved === "terang" || saved === "gelap" ? saved : "sistem";
+};
+export function applyTheme(theme: Theme) {
+  localStorage.setItem(THEME_KEY, theme);
+  Appearance.setColorScheme(SCHEMES[theme]);
+}

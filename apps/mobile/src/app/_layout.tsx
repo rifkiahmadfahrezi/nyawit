@@ -4,7 +4,10 @@ import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useState } from "react";
 import { AppState, View } from "react-native";
 import { supabase } from "../supabase";
-import { useTheme } from "../theme";
+import { applyTheme, readTheme, useTheme } from "../theme";
+
+// Sebelum layar pertama tampil, supaya pilihan gelap tidak berkedip putih.
+if (readTheme() !== "sistem") applyTheme(readTheme());
 
 const SessionContext = createContext<Session | null>(null);
 export const useSession = () => useContext(SessionContext);

@@ -175,6 +175,48 @@ export function Field({ label, hideLabel = false, error, style, ...props }: Comp
   );
 }
 
+/** Pilihan cepat yang membungkus ke baris berikutnya. */
+export function Chip({ label, onPress }: { label: string; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, opacity: pressed ? 0.7 : 1 })}
+    >
+      <Txt style={{ fontWeight: 600 }}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+/** Satu pilihan dari beberapa, selebar layar. */
+export function RadioRow({ label, detail, checked, onPress }: { label: string; detail?: string; checked: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked }}
+      onPress={onPress}
+      style={{
+        minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16,
+        borderWidth: 1.5, borderColor: checked ? theme.primary : theme.border, backgroundColor: checked ? theme.tint : theme.surface,
+      }}
+    >
+      <View style={{ width: 22, height: 22, alignItems: "center", justifyContent: "center", borderRadius: 11, borderWidth: 2, borderColor: checked ? theme.primary : theme.ring }}>
+        {checked && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: theme.primary }} />}
+      </View>
+      <View style={{ flex: 1 }}>
+        <Txt size="strong">{label}</Txt>
+        {detail && (
+          <Txt size="caption" color={theme.muted}>
+            {detail}
+          </Txt>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
 export function ErrorText({ children }: { children: string }) {
   const theme = useTheme();
   return (
