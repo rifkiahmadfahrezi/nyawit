@@ -1,7 +1,7 @@
 "use client";
 
-import { buildStreak, cleanDays } from "@nyawit/core";
-import { type HabitRow, scheduleText } from "@nyawit/data";
+import { buildStreak } from "@nyawit/core";
+import { type HabitRow, cleanText, habitGroups, scheduleText } from "@nyawit/data";
 import Link from "next/link";
 import { useState } from "react";
 import { useData } from "@/components/data";
@@ -15,11 +15,7 @@ export default function SemuaHabit() {
   const { habits, logs, today, reorder, saveHabit, toast } = useData();
   const [query, setQuery] = useState("");
   const [sorting, setSorting] = useState(false);
-  const shown = habits.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
-  const build = shown.filter((h) => h.polarity === "build" && !h.archived_at);
-  const avoid = shown.filter((h) => h.polarity === "avoid" && !h.archived_at);
-  const archived = shown.filter((h) => h.archived_at);
-  const activeCount = habits.filter((h) => !h.archived_at).length;
+  const { build, avoid, archived, activeCount } = habitGroups(habits, query);
 
   function move(index: number, step: number) {
     const ids = build.map((h) => h.id);
@@ -74,16 +70,15 @@ export default function SemuaHabit() {
           ))}
         </ul>
       )}
-      {!shown.length && <p className="py-8 text-center text-muted-foreground">{query ? "Nggak ketemu. Coba kata lain." : "Belum ada habit di sini."}</p>}
+      {!(build.length + avoid.length + archived.length) && <p className="py-8 text-center text-muted-foreground">{query ? "Nggak ketemu. Coba kata lain." : "Belum ada habit di sini."}</p>}
 
       {avoid.length > 0 && (
         <section>
           <h2 className="mb-2 font-bold">Yang lagi dikurangi</h2>
           <ul className="grid gap-2 lg:grid-cols-2">
-            {avoid.map((habit) => {
-              const clean = cleanDays(habit, logs, today);
-              return <Row key={habit.id} habit={habit} detail={clean === null ? "Belum pernah kejadian" : clean ? `${clean} hari bersih` : "Kejadian hari ini"} />;
-            })}
+            {avoid.map((habit) => (
+              <Row key={habit.id} habit={habit} detail={cleanText(habit, logs, today)} />
+            ))}
           </ul>
         </section>
       )}

@@ -5,6 +5,7 @@ import {
   type HabitLog,
   type Op,
   addDays,
+  addMonths,
   applyOps,
   buildStreak,
   canFreeze,
@@ -16,6 +17,7 @@ import {
   isWaiting,
   isLocalDate,
   isoWeekday,
+  monthWeeks,
   normalizeName,
   todayIn,
   treeStage,
@@ -168,4 +170,14 @@ test("status sel kalender", () => {
 test("CSV: urut tanggal, tanda kutip dan rumus aman", () => {
   const csv = habitCsv(daily, [log("2027-01-02", { note: '=1+1, "x"' }), log("2027-01-01")]);
   assert.equal(csv, "tanggal,nilai,satuan,status,catatan\r\n2027-01-01,1,,selesai,\r\n2027-01-02,1,,selesai,\"'=1+1, \"\"x\"\"\"\r\n");
+});
+
+test("kalender bulan: mulai Senin, lengkap, dan melewati pergantian tahun", () => {
+  const january = monthWeeks("2027-01"); // 1 Januari 2027 hari Jumat
+  assert.deepEqual(january[0], [null, null, null, null, "2027-01-01", "2027-01-02", "2027-01-03"]);
+  assert.equal(january.flat().filter(Boolean).length, 31);
+  assert.equal(monthWeeks("2027-02").length, 4); // tepat 28 hari mulai Senin
+  assert.equal(monthWeeks("2028-02").flat().filter(Boolean).at(-1), "2028-02-29");
+  assert.equal(addMonths("2027-01", -1), "2026-12");
+  assert.equal(addMonths("2026-12", 1), "2027-01");
 });
