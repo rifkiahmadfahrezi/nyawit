@@ -1,6 +1,6 @@
 # NYAWIT
 
-NYAWIT (Nudge Your Aim, Win It Today) adalah habit tracker untuk web dan Android dengan maskot pohon sawit yang tumbuh. Status: Fase 1, lihat `docs/05-rencana-kerja.md`.
+NYAWIT (Nudge Your Aim, Win It Today) adalah habit tracker untuk web dan Android dengan maskot pohon sawit yang tumbuh. Status: Fase 2, lihat `docs/05-rencana-kerja.md`.
 
 ## Menjalankan di lokal
 
@@ -15,8 +15,21 @@ Butuh Node 22.18 ke atas, pnpm, dan Docker.
 | Perintah | Guna |
 | --- | --- |
 | `pnpm test` | Unit test aturan habit |
-| `pnpm test:db` | Test penguncian data per pengguna, butuh Supabase lokal |
+| `pnpm test:db` | Test penguncian data dan fungsi server, butuh Supabase lokal |
 | `pnpm typecheck` | Cek tipe semua paket |
+
+## Deploy
+
+Produksi: https://nyawit.rifkiaf589.workers.dev, dengan proyek Supabase `ilfvmacdizeigngalsrv` (Singapura).
+
+| Yang berubah | Perintah |
+| --- | --- |
+| Web | `pnpm --filter web run deploy`, butuh `apps/web/.env.deploy` dan `wrangler login` |
+| Skema | `pnpm supabase db push --remote=ilfvmacdizeigngalsrv` |
+| Fungsi Hari Bebas, termasuk saat aturan di `packages/core` berubah | `pnpm supabase functions deploy hari-bebas --remote=ilfvmacdizeigngalsrv --use-api` |
+| Setelan login di `supabase/config.toml` | `pnpm supabase config push --remote=ilfvmacdizeigngalsrv` |
+
+Kalau web dan skema berubah bersamaan, kirim skemanya dulu.
 
 ## Isi
 
@@ -26,7 +39,7 @@ Butuh Node 22.18 ke atas, pnpm, dan Docker.
 | `apps/web` | Website, Next.js |
 | `apps/mobile` | Kerangka Android, Expo. Layarnya dibuat di Fase 3 |
 | `packages/core` | Aturan habit bersama dan unit test |
-| `supabase` | Migrasi database dan test RLS |
+| `supabase` | Migrasi database, fungsi server, dan test |
 | `docs/01-konsep-v2.md` | Konsep produk, fitur MVP, batas offline, sinkronisasi |
 | `docs/02-keputusan-terbuka.md` | Yang belum kamu putuskan, dengan usulan |
 | `docs/03-aturan-dan-data.md` | Streak, Hari Bebas, Quick Log, dan skema data |

@@ -1,4 +1,4 @@
-import { type LocalDate, isoWeekday } from "./date.ts";
+import { type LocalDate, isoWeekday, todayIn } from "./date.ts";
 
 // Nama field mengikuti kolom Postgres, jadi baris dari Supabase bisa langsung dipakai.
 export type Habit = {
@@ -11,6 +11,7 @@ export type Habit = {
   frequency: "daily" | "custom" | "adhoc";
   /** 1 = Senin sampai 7 = Minggu. Hanya untuk `custom`. */
   frequency_days: number[] | null;
+  created_at: string;
 };
 
 export type HabitLog = {
@@ -21,7 +22,7 @@ export type HabitLog = {
   note: string | null;
 };
 
-export type HabitInput = Omit<Habit, "id">;
+export type HabitInput = Omit<Habit, "id" | "created_at">;
 
 /** Merapikan spasi dan mengecilkan huruf, untuk mencocokkan nama Quick Log. */
 export const normalizeName = (name: string): string => name.trim().replace(/\s+/g, " ").toLowerCase();
@@ -61,4 +62,29 @@ export function isScheduled(habit: Habit, date: LocalDate): boolean {
 export function isReached(habit: Habit, log: HabitLog | undefined): boolean {
   const target = habit.type === "boolean" ? 1 : (habit.target_value ?? 1);
   return log?.status === "done" && log.value >= target;
+}
+
+/** Hari pertama habit dihitung: tanggal dibuat, atau log pertama kalau lebih awal. */
+export function habitStart(habit: Habit, logs: HabitLog[], timeZone: string): LocalDate {
+  return logs.reduce(
+    (first, l) => (l.habit_id === habit.id && l.date < first ? l.date : first),
+    todayIn(timeZone, new Date(habit.created_at)),
+  );
+}
+
+/** Isi sel kalender. `slip` dan `clean` untuk habit `avoid`; `none` berarti tidak ada yang perlu ditandai. */
+export type DayStatus = "done" | "partial" | "freeze" | "missed" | "slip" | "clean" | "none";
+
+export function dayStatus(
+  habit: Habit,
+  log: HabitLog | undefined,
+  date: LocalDate,
+  range: { start: LocalDate; today: LocalDate },
+): DayStatus {
+  if (date < range.start || date > range.today) return "none";
+  if (habit.polarity === "avoid") return log && log.value > 0 ? "slip" : "clean";
+  if (log?.status === "freeze") return "freeze";
+  if (isReached(habit, log)) return "done";
+  if (log && log.value > 0) return "partial";
+  return date < range.today && isScheduled(habit, date) ? "missed" : "none";
 }

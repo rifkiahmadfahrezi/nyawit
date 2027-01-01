@@ -9,7 +9,11 @@ import {
   buildStreak,
   canFreeze,
   cleanDays,
+  consistency,
   countActiveDays,
+  dayStatus,
+  habitCsv,
+  isWaiting,
   isLocalDate,
   isoWeekday,
   normalizeName,
@@ -22,6 +26,7 @@ const TODAY = "2027-01-05"; // Selasa
 const daily: Habit = {
   id: "h", name: "Olahraga", type: "boolean", polarity: "build",
   target_value: 1, unit: null, frequency: "daily", frequency_days: null,
+  created_at: "2026-12-01T00:00:00Z",
 };
 const log = (date: string, over: Partial<HabitLog> = {}): HabitLog => ({
   habit_id: "h", date, value: 1, status: "done", note: null, ...over,
@@ -58,7 +63,7 @@ test("token: satu per 7 hari, maksimal 2, berkurang saat dipakai", () => {
   assert.equal(run("x".repeat(6)).tokens, 0);
   assert.equal(run("x".repeat(7)).tokens, 1);
   assert.equal(run("x".repeat(28)).tokens, 2);
-  assert.deepEqual(run("x".repeat(7) + "f"), { streak: 7, tokens: 0 });
+  assert.deepEqual(run("x".repeat(7) + "f"), { streak: 7, best: 7, tokens: 0 });
   assert.equal(run("x".repeat(7) + ".." + "x".repeat(7)).tokens, 2);
 });
 
@@ -66,7 +71,7 @@ test("token: check-in telat tidak memberi token yang sama dua kali", () => {
   const gap = history("x".repeat(7) + "..x");
   assert.equal(buildStreak(daily, gap, TODAY).tokens, 1);
   const late = [1, 2].map((n): Op => ({ id: `${n}`, kind: "set", value: 1, habit_id: "h", date: addDays(TODAY, -n) }));
-  assert.deepEqual(buildStreak(daily, applyOps(gap, late).logs, TODAY), { streak: 10, tokens: 1 });
+  assert.deepEqual(buildStreak(daily, applyOps(gap, late).logs, TODAY), { streak: 10, best: 10, tokens: 1 });
 });
 
 test("Hari Bebas: hanya kalau ada token dan hari ini belum tercapai", () => {
@@ -122,4 +127,45 @@ test("validasi habit dan nama Quick Log", () => {
   );
   assert.ok(validateHabit({ ...daily, polarity: "avoid" }).frequency);
   assert.equal(normalizeName("  Makan   Junk food "), "makan junk food");
+});
+
+const TZ = "Asia/Jakarta";
+
+test("konsistensi 30 hari: hari ini yang belum selesai dan Hari Bebas tidak dihitung", () => {
+  const fresh = { ...daily, created_at: "2027-01-01T05:00:00Z" };
+  assert.equal(consistency([fresh], history("xx.."), TODAY, TZ), 50); // 1-4 Jan, mulai 1 Jan: . x x . lalu hari ini
+  assert.equal(consistency([fresh], history("xxxfx"), TODAY, TZ), 100);
+  assert.equal(consistency([{ ...daily, created_at: "2027-01-05T05:00:00Z" }], [], TODAY, TZ), null);
+});
+
+test("maskot menunggu setelah 2 hari terjadwal tanpa habit tercapai", () => {
+  const wait = (pattern: string, habit = daily) => isWaiting([habit], history(pattern), TODAY, TZ);
+  assert.equal(wait("x..."), true);
+  assert.equal(wait("x.."), false);
+  assert.equal(wait("x..x"), false);
+  assert.equal(wait("xf.."), false);
+  assert.equal(wait("", { ...daily, created_at: "2027-01-04T05:00:00Z" }), false);
+  const mwf: Habit = { ...daily, frequency: "custom", frequency_days: [1, 3, 5] };
+  assert.equal(isWaiting([mwf], [log("2027-01-01")], TODAY, TZ), false);
+  assert.equal(isWaiting([mwf], [log("2026-12-30")], TODAY, TZ), true);
+  assert.equal(isWaiting([], [], TODAY, TZ), false);
+});
+
+test("status sel kalender", () => {
+  const range = { start: "2027-01-01", today: TODAY };
+  const status = (date: string, l?: HabitLog, habit = daily) => dayStatus(habit, l, date, range);
+  assert.equal(status("2026-12-31"), "none");
+  assert.equal(status("2027-01-02"), "missed");
+  assert.equal(status(TODAY), "none");
+  assert.equal(status(TODAY, log(TODAY)), "done");
+  assert.equal(status(TODAY, log(TODAY, { value: 0, note: "capek" })), "none");
+  assert.equal(status(TODAY, log(TODAY, { value: 1 }), { ...daily, type: "count", target_value: 8 }), "partial");
+  const avoid: Habit = { ...daily, polarity: "avoid", frequency: "adhoc" };
+  assert.equal(status("2027-01-02", undefined, avoid), "clean");
+  assert.equal(status("2027-01-02", log("2027-01-02"), avoid), "slip");
+});
+
+test("CSV: urut tanggal, tanda kutip dan rumus aman", () => {
+  const csv = habitCsv(daily, [log("2027-01-02", { note: '=1+1, "x"' }), log("2027-01-01")]);
+  assert.equal(csv, "tanggal,nilai,satuan,status,catatan\r\n2027-01-01,1,,selesai,\r\n2027-01-02,1,,selesai,\"'=1+1, \"\"x\"\"\"\r\n");
 });

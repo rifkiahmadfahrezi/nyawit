@@ -8,6 +8,9 @@ export type Op = { id: string; habit_id: string; date: LocalDate } & (
   | { kind: "note"; note: string | null }
 );
 
+/** Quick Log. `habit_id` hanya dipakai server kalau namanya belum ada. */
+export type QuickLogOp = { id: string; habit_id: string; date: LocalDate; kind: "quick_log"; name: string };
+
 /** Menerapkan aksi sesuai urutan. Tiap ID diproses tepat satu kali; input tidak diubah. */
 export function applyOps(
   logs: HabitLog[],

@@ -19,6 +19,7 @@ Kalau dua sumber bertentangan, ikuti yang lebih atas:
 - Maskot punya 7 tahap, dengan animasi di `aset/animasi`
 - Easter egg di tahap 7: `easter-egg-gembul` dan `easter-egg-luwak`
 - Stack: Next.js, Expo, dan Supabase dalam satu monorepo pnpm
+- Ikon: Hugeicons (`@hugeicons/core-free-icons`), menggantikan gambar ikon di `desain/`
 - Ambang naik tahap dan arti hari aktif, lihat `docs/02-keputusan-terbuka.md`
 
 Jangan mengarang jawaban untuk keputusan yang masih terbuka: tanyakan saat fasenya membutuhkan.
