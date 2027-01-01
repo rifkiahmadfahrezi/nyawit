@@ -1,14 +1,29 @@
 {
   "name": "mobile",
   "version": "0.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@hugeicons/core-free-icons": "^4.5.2",
+    "@hugeicons/react-native": "^1.0.18",
     "@nyawit/core": "workspace:*",
+    "@nyawit/data": "workspace:*",
+    "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
+    "expo-font": "~58.0.12",
+    "expo-linking": "~58.0.18",
+    "expo-router": "~58.1.2",
+    "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
     "lottie-react-native": "~7.5.4",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -18,7 +33,7 @@
     "assets": "mkdir -p assets/animasi && cp ../../aset/animasi/json/*.json ../../aset/animasi/warnaPot.ts assets/animasi/",
     "start": "pnpm run assets && expo start",
     "android": "pnpm run assets && expo run:android",
-    "apk": "pnpm run assets && expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a",
+    "apk": "pnpm run assets && if [ -f .env.deploy ]; then set -a; . ./.env.deploy; set +a; fi && : ${EXPO_PUBLIC_SUPABASE_URL:?} ${EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?} && expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a",
     "typecheck": "pnpm run assets && tsc --noEmit"
   },
   "private": true
