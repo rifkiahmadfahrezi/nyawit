@@ -1,6 +1,6 @@
 # NYAWIT
 
-NYAWIT (Nudge Your Aim, Win It Today) adalah habit tracker untuk web dan Android dengan maskot pohon sawit yang tumbuh. Status: Fase 2, lihat `docs/05-rencana-kerja.md`.
+NYAWIT (Nudge Your Aim, Win It Today) adalah habit tracker untuk web dan Android dengan maskot pohon sawit yang tumbuh. Status: Fase 3, lihat `docs/05-rencana-kerja.md`.
 
 ## Menjalankan di lokal
 
@@ -11,6 +11,12 @@ Butuh Node 22.18 ke atas, pnpm, dan Docker.
 3. `pnpm supabase start`
 4. Salin `apps/web/.env.example` ke `apps/web/.env.local`, lalu isi kuncinya dari `pnpm supabase status`.
 5. `pnpm dev`, lalu buka http://localhost:3000. Email konfirmasi lokal masuk ke http://localhost:56324.
+
+Untuk Android, colok HP dengan USB debugging menyala dan pasang Android SDK:
+
+1. Salin `apps/mobile/.env.example` ke `apps/mobile/.env.local`, lalu isi kuncinya.
+2. `adb reverse tcp:56321 tcp:56321`, supaya HP bisa membuka Supabase di laptop.
+3. `pnpm --filter mobile android`
 
 | Perintah | Guna |
 | --- | --- |
@@ -25,6 +31,7 @@ Produksi: https://nyawit.rifkiaf.com, dengan proyek Supabase `ilfvmacdizeigngals
 | Yang berubah | Perintah |
 | --- | --- |
 | Web | `pnpm --filter web run deploy`, butuh `apps/web/.env.deploy` dan `wrangler login` |
+| APK uji | Otomatis di GitHub Actions setiap push, atau `pnpm --filter mobile run apk` dengan `apps/mobile/.env.deploy` |
 | Skema | `pnpm supabase db push --remote=ilfvmacdizeigngalsrv` |
 | Fungsi Hari Bebas, termasuk saat aturan di `packages/core` berubah | `pnpm supabase functions deploy hari-bebas --remote=ilfvmacdizeigngalsrv --use-api` |
 | Setelan login di `supabase/config.toml` | `pnpm supabase config push --remote=ilfvmacdizeigngalsrv` |
@@ -37,8 +44,9 @@ Kalau web dan skema berubah bersamaan, kirim skemanya dulu.
 | --- | --- |
 | `AGENTS.md` | Aturan untuk agent. `CLAUDE.md` hanya menunjuk ke file ini |
 | `apps/web` | Website, Next.js |
-| `apps/mobile` | Kerangka Android, Expo. Layarnya dibuat di Fase 3 |
+| `apps/mobile` | Aplikasi Android, Expo |
 | `packages/core` | Aturan habit bersama dan unit test |
+| `packages/data` | Muat data dan antrean aksi, dipakai web dan Android |
 | `supabase` | Migrasi database, fungsi server, dan test |
 | `docs/01-konsep-v2.md` | Konsep produk, fitur MVP, batas offline, sinkronisasi |
 | `docs/02-keputusan-terbuka.md` | Yang belum kamu putuskan, dengan usulan |

@@ -1,0 +1,29 @@
+import { useColorScheme } from "react-native";
+
+// Nilainya sama dengan desain/tokens.css dan apps/web/app/globals.css.
+const light = {
+  primary: "#3E7A4C", onPrimary: "#FFFFFF", primaryDark: "#2C5A38", tint: "#E4EEDF", tintBorder: "#CFE0C9",
+  accent: "#E8A33D", accentTint: "#FBEBC8", accentBorder: "#F0D9A0",
+  background: "#F8F7EF", surface: "#FFFFFF", text: "#232620", muted: "#5E6758", border: "#E4E2D4",
+  track: "#EAE8DA", bar: "#3E7A4C", ring: "#9AA093", freeze: "#D3E8F3", freezeText: "#2C6C8E", danger: "#A4402C",
+  tones: {
+    hijau: { fg: "#2C5A38", bg: "#E1EDDC" }, biru: { fg: "#2F6F94", bg: "#DCEBF4" }, kuning: { fg: "#8A5A0B", bg: "#FAE9C6" },
+    merah: { fg: "#A4402C", bg: "#F8DFD7" }, ungu: { fg: "#6B4A9A", bg: "#E8E0F2" },
+  } as Record<string, { fg: string; bg: string }>,
+};
+const dark: typeof light = {
+  primary: "#4C9A5E", onPrimary: "#0F1A12", primaryDark: "#9AD3A6", tint: "#2A3B2E", tintBorder: "#3A5140",
+  accent: "#F0C070", accentTint: "#41341A", accentBorder: "#5C4A24",
+  background: "#1B211C", surface: "#232A24", text: "#EDECE2", muted: "#A6AFA0", border: "#343D35",
+  track: "#2E362F", bar: "#6DBB7E", ring: "#6B766A", freeze: "#263F4E", freezeText: "#8CC6E4", danger: "#F09482",
+  tones: {
+    hijau: { fg: "#9AD3A6", bg: "#2F4535" }, biru: { fg: "#8CC6E4", bg: "#233B49" }, kuning: { fg: "#F0C070", bg: "#41341A" },
+    merah: { fg: "#F09482", bg: "#432A24" }, ungu: { fg: "#BBA2E4", bg: "#332B45" },
+  },
+};
+
+export const useTheme = () => (useColorScheme() === "dark" ? dark : light);
+export const useTone = (color: string | null) => {
+  const { tones } = useTheme();
+  return tones[color ?? "hijau"] ?? tones.hijau!;
+};

@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - apps/mobile/**
-      - packages/core/**
+      - packages/**
       - aset/animasi/**
       - pnpm-lock.yaml
       - .github/workflows/apk.yml
@@ -37,7 +37,11 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter mobile typecheck
       # Signed with the public debug key: for testing only, not for Google Play.
+      # Both values are public by design: they ship inside the app, and row level security guards the data.
       - run: pnpm --filter mobile run apk
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ilfvmacdizeigngalsrv.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_SfoNxW3Gi3sAtZx4se2uSw_6BJTDxrC
       - uses: actions/upload-artifact@v7
         with:
           name: nyawit-apk

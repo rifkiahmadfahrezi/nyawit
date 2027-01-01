@@ -6,3 +6,9 @@ allowBuilds:
   sharp: false
   supabase: true
   workerd: true
+# Peer opsional Expo Router untuk drawer, yang tidak dipakai. Tanpa ini pnpm memasang versi terbaru
+# yang tidak cocok dengan Expo SDK, dan build Android gagal.
+overrides:
+  react-native-gesture-handler: "-"
+  react-native-reanimated: "-"
+  react-native-worklets: "-"
