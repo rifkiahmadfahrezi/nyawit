@@ -18,6 +18,7 @@ export function stageHint(stage: number, daysToNext: number | null): string {
 const ERRORS: Record<string, string> = {
   invalid_credentials: "Email atau kata sandinya belum cocok.",
   email_not_confirmed: "Emailmu belum dikonfirmasi. Cek kotak masuk dulu, ya.",
+  user_already_exists: "Email ini sudah terdaftar. Masuk saja, atau pakai Lupa kata sandi kalau lupa.",
   weak_password: "Kata sandinya terlalu gampang ditebak. Coba yang lebih panjang.",
   same_password: "Itu kata sandi yang lama. Coba yang lain.",
   over_email_send_rate_limit: "Emailnya baru saja dikirim. Tunggu sebentar, lalu coba lagi.",
