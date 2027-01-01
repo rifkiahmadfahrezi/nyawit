@@ -2,6 +2,7 @@ import { type DayStatus, type HabitLog, addMonths, dayStatus, habitStart, monthW
 import { type HabitRow, STATUS_NAMES, dayName, formatDate, legendFor } from "@nyawit/data";
 import { useState } from "react";
 import { View } from "react-native";
+import { FadeIn } from "./motion";
 import { useTheme } from "./theme";
 import { Icon, IconButton, Txt } from "./ui";
 
@@ -43,46 +44,49 @@ function Cell({ status, text, size }: { status: DayStatus; text?: string; size: 
 export function MonthHeatmap({ habit, logs, today, timeZone }: { habit: HabitRow; logs: HabitLog[]; today: string; timeZone: string }) {
   const theme = useTheme();
   const thisMonth = today.slice(0, 7);
-  const [month, setMonth] = useState(thisMonth);
+  const [{ month, from }, setView] = useState({ month: thisMonth, from: 0 });
+  const move = (step: number) => setView({ month: addMonths(month, step), from: step * 32 });
   const byDate = new Map(logs.map((l) => [l.date, l]));
   const range = { start: habitStart(habit, logs, timeZone), today };
 
   return (
     <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", marginHorizontal: -8 }}>
-        <IconButton icon="left" label="Bulan sebelumnya" disabled={month <= range.start.slice(0, 7)} onPress={() => setMonth(addMonths(month, -1))} />
-        <Txt size="strong" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ flex: 1, textAlign: "center", fontSize: 17 }}>
-          {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
-        </Txt>
-        <IconButton icon="right" label="Bulan berikutnya" disabled={month >= thisMonth} onPress={() => setMonth(addMonths(month, 1))} />
-      </View>
-      <View importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row" }}>
-        {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-          <Txt key={day} size="caption" color={theme.muted} style={{ flex: 1, textAlign: "center" }}>
-            {dayName(day)}
+        <View style={{ flexDirection: "row", alignItems: "center", marginHorizontal: -8 }}>
+          <IconButton icon="left" label="Bulan sebelumnya" disabled={month <= range.start.slice(0, 7)} onPress={() => move(-1)} />
+          <Txt size="strong" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ flex: 1, textAlign: "center", fontSize: 17 }}>
+            {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
           </Txt>
-        ))}
-      </View>
-      {monthWeeks(month).map((week, i) => (
-        <View key={i} style={{ flexDirection: "row" }}>
-          {week.map((date, day) => {
-            if (!date) return <View key={day} style={{ flex: 1 }} />;
-            const status = dayStatus(habit, byDate.get(date), date, range);
-            return (
-              <View
-                key={day}
-                accessible
-                accessibilityLabel={`${formatDate(date, { day: "numeric", month: "long" })}${status === "none" ? "" : `, ${STATUS_NAMES[status]}`}${date === today ? ", hari ini" : ""}`}
-                style={{ flex: 1, alignItems: "center" }}
-              >
-                <View style={{ padding: 2, borderRadius: 14, borderWidth: 2, borderColor: date === today ? theme.primaryDark : "transparent" }}>
-                  <Cell status={status} text={String(Number(date.slice(8)))} size={34} />
-                </View>
-              </View>
-            );
-          })}
+          <IconButton icon="right" label="Bulan berikutnya" disabled={month >= thisMonth} onPress={() => move(1)} />
         </View>
-      ))}
+        <View importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row" }}>
+          {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+            <Txt key={day} size="caption" color={theme.muted} style={{ flex: 1, textAlign: "center" }}>
+              {dayName(day)}
+            </Txt>
+          ))}
+        </View>
+        <FadeIn key={month} x={from} y={0} style={{ gap: 8 }}>
+        {monthWeeks(month).map((week, i) => (
+          <View key={i} style={{ flexDirection: "row" }}>
+            {week.map((date, day) => {
+              if (!date) return <View key={day} style={{ flex: 1 }} />;
+              const status = dayStatus(habit, byDate.get(date), date, range);
+              return (
+                <View
+                  key={day}
+                  accessible
+                  accessibilityLabel={`${formatDate(date, { day: "numeric", month: "long" })}${status === "none" ? "" : `, ${STATUS_NAMES[status]}`}${date === today ? ", hari ini" : ""}`}
+                  style={{ flex: 1, alignItems: "center" }}
+                >
+                  <View style={{ padding: 2, borderRadius: 14, borderWidth: 2, borderColor: date === today ? theme.primaryDark : "transparent" }}>
+                    <Cell status={status} text={String(Number(date.slice(8)))} size={34} />
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </FadeIn>
       <View importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6, marginTop: 4 }}>
         {legendFor(habit).map((status) => (
           <View key={status} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>

@@ -1,10 +1,11 @@
 import { isReached } from "@nyawit/core";
 import { type HabitRow, findLog } from "@nyawit/data";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
 import { AmountSheet } from "./sheets";
 import { useData } from "./data";
+import { Fade, Pop, Tap } from "./motion";
 import { useTheme, useTone } from "./theme";
 import { Bar, HabitIcon, Icon, Txt } from "./ui";
 
@@ -32,6 +33,9 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
   const done = isReached(habit, log);
   const frozen = log?.status === "freeze";
   const running = timer?.habitId === habit.id;
+  // Centang hanya memantul saat habitnya baru selesai, bukan tiap layar dibuka.
+  const opened = useRef(false);
+  useEffect(() => void (opened.current = true), []);
   const measured = habit.type !== "boolean";
   const set = (next: number) => send({ kind: "set", habit_id: habit.id, date: today, value: next });
 
@@ -39,10 +43,11 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
     <View
       style={{
         flexDirection: "row", alignItems: "center", gap: 12, minHeight: 68, paddingVertical: 10, paddingLeft: 12, paddingRight: 8,
-        borderRadius: 16, borderWidth: 1, borderColor: done ? theme.tintBorder : theme.border, backgroundColor: done ? theme.tint : theme.surface,
+        borderRadius: 16, borderWidth: 1, borderColor: done ? theme.tintBorder : theme.border, backgroundColor: theme.surface,
       }}
     >
-      <Pressable accessibilityRole="link" accessibilityHint="Buka detail habit" onPress={() => router.push(`/habit/${habit.id}`)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Fade visible={done} style={{ position: "absolute", inset: 0, borderRadius: 15, backgroundColor: theme.tint }} />
+      <Tap accessibilityRole="link" accessibilityHint="Buka detail habit" onPress={() => router.push(`/habit/${habit.id}`)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
         <HabitIcon habit={habit} />
         <View style={{ flex: 1 }}>
           <Txt size="strong">{habit.name}</Txt>
@@ -67,29 +72,29 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
             </View>
           )}
         </View>
-      </Pressable>
+      </Tap>
 
       {frozen ? (
         <View style={[round, { backgroundColor: theme.freeze }]}>
           <Icon name="snow" color={theme.freezeText} />
         </View>
       ) : running ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Hentikan timer ${habit.name}`} onPress={stopTimer} style={[round, { backgroundColor: tone.bg }]}>
+        <Tap accessibilityRole="button" accessibilityLabel={`Hentikan timer ${habit.name}`} onPress={stopTimer} style={[round, { backgroundColor: tone.bg }]}>
           <Icon name="stop" color={tone.fg} size={20} />
-        </Pressable>
+        </Tap>
       ) : done ? (
-        <Pressable
+        <Tap
           accessibilityRole="button"
           accessibilityLabel={measured ? `Ubah jumlah ${habit.name}` : `Batalkan selesai ${habit.name}`}
           onPress={() => (measured ? setEditing(true) : set(0))}
           style={round}
         >
-          <View style={{ width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: "#3E7A4C" }}>
+          <Pop still={!opened.current} style={{ width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: "#3E7A4C" }}>
             <Icon name="check" color="#FFFFFF" size={18} strokeWidth={2.6} />
-          </View>
-        </Pressable>
+          </Pop>
+        </Tap>
       ) : habit.type === "count" ? (
-        <Pressable
+        <Tap
           accessibilityRole="button"
           accessibilityLabel={`Tambah satu ${habit.name}`}
           accessibilityHint="Tekan lama untuk mengubah jumlah"
@@ -100,9 +105,9 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
           <Txt size="strong" color={tone.fg} style={{ fontWeight: 800 }}>
             +1
           </Txt>
-        </Pressable>
+        </Tap>
       ) : habit.type === "duration" ? (
-        <Pressable
+        <Tap
           accessibilityRole="button"
           accessibilityLabel={`Mulai timer ${habit.name}`}
           accessibilityHint="Tekan lama untuk mengubah jumlah"
@@ -111,11 +116,11 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
           style={[round, { backgroundColor: tone.bg }]}
         >
           <Icon name="play" color={tone.fg} size={20} />
-        </Pressable>
+        </Tap>
       ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Tandai selesai ${habit.name}`} onPress={() => set(1)} style={round}>
+        <Tap accessibilityRole="button" accessibilityLabel={`Tandai selesai ${habit.name}`} onPress={() => set(1)} style={round}>
           <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: theme.ring }} />
-        </Pressable>
+        </Tap>
       )}
       {editing && <AmountSheet habit={habit} current={value} onClose={() => setEditing(false)} />}
     </View>

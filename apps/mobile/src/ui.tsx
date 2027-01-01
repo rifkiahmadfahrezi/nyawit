@@ -1,9 +1,10 @@
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { HABIT_ICONS, type HabitRow, ICONS, type IconName } from "@nyawit/data";
 import { router } from "expo-router";
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, type TextProps, View, type ScrollViewProps, type ViewProps } from "react-native";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
+import { Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, type TextProps, View, type ScrollViewProps, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pop, Slide, Tap, animate, type useSheet } from "./motion";
 import { useTheme, useTone } from "./theme";
 
 const FONT = "Jakarta";
@@ -40,16 +41,16 @@ export function HabitIcon({ habit, size = 44 }: { habit: HabitRow; size?: number
 export function IconButton({ icon, label, onPress, disabled = false, color }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string }) {
   const theme = useTheme();
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({ width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
+      style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24, opacity: disabled ? 0.35 : 1 }}
     >
       <Icon name={icon} color={color ?? theme.text} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -67,22 +68,32 @@ export function BackHeader({ icon = "left", children, action }: { icon?: "left" 
 /** Pilihan berdampingan. */
 export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void }) {
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const index = options.findIndex(([key]) => key === value);
   return (
     <View style={{ gap: 8 }}>
       <Txt size="strong">{label}</Txt>
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", padding: 4, borderRadius: 12, backgroundColor: theme.track }}>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}
+        onLayout={(event) => setWidth((event.nativeEvent.layout.width - 8) / options.length)}
+        style={{ flexDirection: "row", padding: 4, borderRadius: 12, backgroundColor: theme.track }}
+      >
+        {width > 0 && (
+          <Slide position={index} range={width} style={{ position: "absolute", top: 4, bottom: 4, left: 4, width, borderRadius: 10, backgroundColor: theme.surface, elevation: 1 }} />
+        )}
         {options.map(([key, text]) => (
-          <Pressable
+          <Tap
             key={key}
             accessibilityRole="radio"
             accessibilityState={{ checked: value === key }}
             onPress={() => onChange(key)}
-            style={{ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: value === key ? theme.surface : "transparent", elevation: value === key ? 1 : 0 }}
+            style={{ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", zIndex: 1 }}
           >
             <Txt style={{ fontWeight: value === key ? 700 : 600 }} color={value === key ? theme.text : theme.muted}>
               {text}
             </Txt>
-          </Pressable>
+          </Tap>
         ))}
       </View>
     </View>
@@ -93,12 +104,15 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
 export function Screen({ contentContainerStyle, ...props }: ScrollViewProps) {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView
-      // Juga berlaku untuk Sheet di dalamnya: tanpa ini, ketukan pertama saat keyboard terbuka hanya menutup keyboard.
-      keyboardShouldPersistTaps="handled"
-      {...props}
-      contentContainerStyle={[{ gap: 16, padding: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }, contentContainerStyle]}
-    />
+    // Jarak atas ada di luar ScrollView, supaya isi yang digulir tidak menimpa jam di status bar.
+    <View style={{ flex: 1, paddingTop: insets.top }}>
+      <ScrollView
+        // Juga berlaku untuk Sheet di dalamnya: tanpa ini, ketukan pertama saat keyboard terbuka hanya menutup keyboard.
+        keyboardShouldPersistTaps="handled"
+        {...props}
+        contentContainerStyle={[{ gap: 16, padding: 16, paddingBottom: insets.bottom + 24 }, contentContainerStyle]}
+      />
+    </View>
   );
 }
 
@@ -109,6 +123,8 @@ export function Card({ style, ...props }: ViewProps) {
 
 type ButtonProps = {
   label: string;
+  /** Untuk pembaca layar, kalau `label` saja kurang jelas. */
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: "primary" | "outline" | "ghost" | "danger";
   disabled?: boolean;
@@ -117,16 +133,17 @@ type ButtonProps = {
   tone?: { fg: string; bg: string };
 };
 
-export function Button({ label, onPress, variant = "primary", disabled = false, icon, tone }: ButtonProps) {
+export function Button({ label, accessibilityLabel, onPress, variant = "primary", disabled = false, icon, tone }: ButtonProps) {
   const theme = useTheme();
   const color = tone ? tone.fg : variant === "primary" ? theme.onPrimary : variant === "danger" ? theme.danger : theme.primaryDark;
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         gap: 8,
         minHeight: 48,
@@ -138,14 +155,14 @@ export function Button({ label, onPress, variant = "primary", disabled = false, 
         borderWidth: variant === "outline" ? 1.5 : 0,
         borderColor: theme.primary,
         backgroundColor: tone ? tone.bg : variant === "primary" ? theme.primary : variant === "danger" ? theme.dangerTint : "transparent",
-        opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
-      })}
+        opacity: disabled ? 0.5 : 1,
+      }}
     >
       {icon && <Icon name={icon} color={color} size={20} />}
       <Txt size="strong" color={color} style={{ flexShrink: 1, textAlign: "center", fontVariant: ["tabular-nums"] }}>
         {label}
       </Txt>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -179,13 +196,13 @@ export function Field({ label, hideLabel = false, error, style, ...props }: Comp
 export function Chip({ label, onPress }: { label: string; onPress: () => void }) {
   const theme = useTheme();
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, opacity: pressed ? 0.7 : 1 })}
+      style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface }}
     >
       <Txt style={{ fontWeight: 600 }}>{label}</Txt>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -193,7 +210,7 @@ export function Chip({ label, onPress }: { label: string; onPress: () => void })
 export function RadioRow({ label, detail, checked, onPress }: { label: string; detail?: string; checked: boolean; onPress: () => void }) {
   const theme = useTheme();
   return (
-    <Pressable
+    <Tap
       accessibilityRole="radio"
       accessibilityState={{ checked }}
       onPress={onPress}
@@ -203,7 +220,7 @@ export function RadioRow({ label, detail, checked, onPress }: { label: string; d
       }}
     >
       <View style={{ width: 22, height: 22, alignItems: "center", justifyContent: "center", borderRadius: 11, borderWidth: 2, borderColor: checked ? theme.primary : theme.ring }}>
-        {checked && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: theme.primary }} />}
+        {checked && <Pop style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: theme.primary }} />}
       </View>
       <View style={{ flex: 1 }}>
         <Txt size="strong">{label}</Txt>
@@ -213,7 +230,7 @@ export function RadioRow({ label, detail, checked, onPress }: { label: string; d
           </Txt>
         )}
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -228,38 +245,44 @@ export function ErrorText({ children }: { children: string }) {
 
 export function Bar({ ratio, color, height = 6 }: { ratio: number; color: string; height?: number }) {
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
   return (
-    <View style={{ height, borderRadius: height, overflow: "hidden", backgroundColor: theme.track }}>
-      <View style={{ height, borderRadius: height, width: `${Math.min(100, Math.round(ratio * 100))}%`, backgroundColor: color }} />
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ height, borderRadius: height, overflow: "hidden", backgroundColor: theme.track }}>
+      {width > 0 && <Slide position={Math.min(1, ratio) - 1} range={width} style={{ height, borderRadius: height, backgroundColor: color }} />}
     </View>
   );
 }
 
 /** Lembar dari bawah layar. Fokus ke kolom isian lewat `onShow`, karena `autoFocus` di Modal tidak membuka keyboard.
  * Jeda 100 ms menunggu jendela Modal memegang fokus; lebih cepat dari itu keyboardnya tidak muncul. */
-export function Sheet({ title, onClose, onShow, children }: { title: string; onClose: () => void; onShow?: () => void; children: ReactNode }) {
+export function Sheet({ title, sheet, onShow, children }: { title: string; sheet: ReturnType<typeof useSheet>; onShow?: () => void; children: ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { progress, close } = sheet;
+  useEffect(() => animate(progress, 1, { duration: 260 }), [progress]);
   return (
-    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onClose} onShow={() => void (onShow && setTimeout(onShow, 100))}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={() => void close()} onShow={() => void (onShow && setTimeout(onShow, 100))}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: "flex-end" }}>
-        <Pressable accessibilityLabel="Tutup" onPress={onClose} style={{ position: "absolute", inset: 0, backgroundColor: "#00000080" }} />
-        <View
+        <Animated.View style={{ position: "absolute", inset: 0, backgroundColor: "#00000080", opacity: progress }}>
+          <Pressable accessibilityLabel="Tutup" onPress={close} style={{ flex: 1 }} />
+        </Animated.View>
+        <Animated.View
           accessibilityViewIsModal
-          style={{ maxHeight: "90%", paddingTop: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: theme.surface }}
+          style={{
+            maxHeight: "90%", paddingTop: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: theme.surface,
+            transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [480, 0] }) }], opacity: progress.interpolate({ inputRange: [0, 0.25], outputRange: [0, 1], extrapolate: "clamp" }),
+          }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: 20, paddingRight: 8 }}>
             <Txt size="title" accessibilityRole="header" style={{ flex: 1 }}>
               {title}
             </Txt>
-            <Pressable accessibilityRole="button" accessibilityLabel="Tutup" onPress={onClose} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
-              <Icon name="close" color={theme.muted} />
-            </Pressable>
+            <IconButton icon="close" label="Tutup" color={theme.muted} onPress={close} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, padding: 20, paddingTop: 8, paddingBottom: insets.bottom + 20 }}>
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -2,11 +2,12 @@ import { MAX_TOKENS } from "@nyawit/core";
 import { type HabitRow, formatDate, habitDetail, scheduleText } from "@nyawit/data";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useData } from "../../../../data";
 import { Elapsed } from "../../../../habit-card";
 import { HabitMissing } from "../../../../habit-form";
 import { MonthHeatmap } from "../../../../month-heatmap";
+import { Bump, Tap } from "../../../../motion";
 import { AmountSheet, FreezeSheet, NoteSheet } from "../../../../sheets";
 import { useTheme, useTone } from "../../../../theme";
 import { BackHeader, Bar, Button, Card, HabitIcon, Icon, IconButton, Screen, Txt } from "../../../../ui";
@@ -47,7 +48,9 @@ function Detail({ habit }: { habit: HabitRow }) {
           <Icon name={avoid ? "leaf" : "flame"} color={theme.accentText} size={28} />
         </View>
         <View accessible style={{ flex: 1 }}>
-          <Txt style={{ fontSize: 40, lineHeight: 46, fontWeight: 800, fontVariant: ["tabular-nums"] }}>{avoid ? clean : streak}</Txt>
+          <Bump value={avoid ? clean : streak} style={{ alignSelf: "flex-start" }}>
+            <Txt style={{ fontSize: 40, lineHeight: 46, fontWeight: 800, fontVariant: ["tabular-nums"] }}>{avoid ? clean : streak}</Txt>
+          </Bump>
           <Txt size="caption" color={theme.muted}>
             {avoid ? "hari bersih" : "hari beruntun"}
           </Txt>
@@ -62,7 +65,7 @@ function Detail({ habit }: { habit: HabitRow }) {
             <View style={{ flexDirection: "row", gap: 6 }}>
               {Array.from({ length: MAX_TOKENS }, (_, i) =>
                 i < tokens ? (
-                  <Pressable
+                  <Tap
                     key={i}
                     accessibilityRole="button"
                     accessibilityLabel="Pakai Hari Bebas"
@@ -72,7 +75,7 @@ function Detail({ habit }: { habit: HabitRow }) {
                     style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22, backgroundColor: theme.freeze, opacity: freezable ? 1 : 0.6 }}
                   >
                     <Icon name="snow" color={theme.freezeText} size={22} />
-                  </Pressable>
+                  </Tap>
                 ) : (
                   <View
                     key={i}

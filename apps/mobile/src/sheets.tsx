@@ -3,21 +3,23 @@ import type { HabitRow } from "@nyawit/data";
 import { type ComponentRef, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import { useData } from "./data";
+import { useSheet } from "./motion";
 import { useTheme } from "./theme";
 import { Button, Field, Icon, Sheet, Txt } from "./ui";
 
 /** Mengubah jumlah hari ini. Yang dikirim selisihnya, supaya input dari perangkat lain tidak tertimpa. */
 export function AmountSheet({ habit, current, onClose }: { habit: HabitRow; current: number; onClose: () => void }) {
+  const sheet = useSheet(onClose);
   const { today, send } = useData();
   const [text, setText] = useState(String(current));
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   function save() {
+    if (!sheet.close()) return;
     const delta = Math.min(100_000, Number(text || 0)) - current;
     if (delta) send({ kind: "add", habit_id: habit.id, date: today, delta });
-    onClose();
   }
   return (
-    <Sheet title={habit.name} onClose={onClose} onShow={() => input.current?.focus()}>
+    <Sheet title={habit.name} sheet={sheet} onShow={() => input.current?.focus()}>
       <Field
         ref={input}
         label={`Jumlah hari ini${habit.unit ? ` (${habit.unit})` : ""}`}
@@ -34,16 +36,17 @@ export function AmountSheet({ habit, current, onClose }: { habit: HabitRow; curr
 }
 
 export function NoteSheet({ habit, current, onClose }: { habit: HabitRow; current: string; onClose: () => void }) {
+  const sheet = useSheet(onClose);
   const theme = useTheme();
   const { today, send } = useData();
   const [note, setNote] = useState(current);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   function save() {
+    if (!sheet.close()) return;
     send({ kind: "note", habit_id: habit.id, date: today, note: note.trim() || null });
-    onClose();
   }
   return (
-    <Sheet title="Catatan hari ini" onClose={onClose} onShow={() => input.current?.focus()}>
+    <Sheet title="Catatan hari ini" sheet={sheet} onShow={() => input.current?.focus()}>
       <Field ref={input} label="Gimana tadi?" value={note} onChangeText={setNote} multiline maxLength={500} style={{ minHeight: 112, paddingVertical: 12, textAlignVertical: "top" }} />
       <Txt size="caption" color={theme.muted} style={{ marginTop: -8, textAlign: "right" }}>
         {note.length}/500
@@ -54,16 +57,17 @@ export function NoteSheet({ habit, current, onClose }: { habit: HabitRow; curren
 }
 
 export function FreezeSheet({ habit, tokens, onClose }: { habit: HabitRow; tokens: number; onClose: () => void }) {
+  const sheet = useSheet(onClose);
   const theme = useTheme();
   const { freeze } = useData();
   const [busy, setBusy] = useState(false);
   async function use() {
     setBusy(true);
     await freeze(habit.id);
-    onClose();
+    sheet.close();
   }
   return (
-    <Sheet title="Pakai Hari Bebas untuk hari ini?" onClose={onClose}>
+    <Sheet title="Pakai Hari Bebas untuk hari ini?" sheet={sheet}>
       <View style={{ alignSelf: "center", width: 72, height: 72, alignItems: "center", justifyContent: "center", borderRadius: 36, backgroundColor: theme.freeze }}>
         <Icon name="snow" color={theme.freezeText} size={36} />
       </View>
@@ -82,7 +86,7 @@ export function FreezeSheet({ habit, tokens, onClose }: { habit: HabitRow; token
         Di kalender, hari ini ditandai Hari Bebas, bukan selesai.
       </Txt>
       <Button label={busy ? "Sebentar…" : "Pakai"} disabled={busy} onPress={use} />
-      <Button variant="ghost" label="Batal" onPress={onClose} />
+      <Button variant="ghost" label="Batal" onPress={sheet.close} />
     </Sheet>
   );
 }

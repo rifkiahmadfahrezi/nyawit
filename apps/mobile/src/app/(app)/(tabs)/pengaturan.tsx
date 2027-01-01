@@ -2,8 +2,9 @@ import { STAGE_NAMES } from "@nyawit/core";
 import { DELETE_WARNING, THEME_OPTIONS, deviceTimeZone, zoneCity } from "@nyawit/data";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useData, useTree } from "../../../data";
+import { Tap, useSheet } from "../../../motion";
 import { PotPicker } from "../../../pot-picker";
 import { Sawit } from "../../../sawit";
 import { leave, supabase } from "../../../supabase";
@@ -68,7 +69,7 @@ export default function Pengaturan() {
         {zone !== profile.timezone && <Button variant="outline" label={`Pakai ${zoneCity(zone)}`} onPress={() => void saveProfile({ timezone: zone })} />}
       </Card>
 
-      <Pressable
+      <Tap
         accessibilityRole="link"
         onPress={() => router.push("/export")}
         style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}
@@ -76,7 +77,7 @@ export default function Pengaturan() {
         <Icon name="export" color={colors.muted} />
         <Txt style={{ flex: 1, fontWeight: 600 }}>Export Data</Txt>
         <Icon name="right" color={colors.muted} size={20} />
-      </Pressable>
+      </Tap>
 
       <Button variant="outline" label="Keluar" onPress={() => void leave()} />
       <Button variant="danger" label="Hapus akun" onPress={() => setSheet("hapus")} />
@@ -88,6 +89,7 @@ export default function Pengaturan() {
 }
 
 function ProfileSheet({ onClose }: { onClose: () => void }) {
+  const sheet = useSheet(onClose);
   const { profile, saveProfile } = useData();
   const [name, setName] = useState(profile.name);
   const [pot, setPot] = useState(profile.pot);
@@ -95,11 +97,11 @@ function ProfileSheet({ onClose }: { onClose: () => void }) {
 
   async function save() {
     setBusy(true);
-    if (await saveProfile({ name: name.trim(), pot })) onClose();
+    if (await saveProfile({ name: name.trim(), pot })) sheet.close();
     else setBusy(false);
   }
   return (
-    <Sheet title="Ubah profil" onClose={onClose}>
+    <Sheet title="Ubah profil" sheet={sheet}>
       <Field label="Nama panggilan" maxLength={80} value={name} onChangeText={setName} />
       <PotPicker value={pot} onChange={setPot} />
       <Button label={busy ? "Sebentar…" : "Simpan"} disabled={busy || !name.trim()} onPress={save} />
@@ -108,6 +110,7 @@ function ProfileSheet({ onClose }: { onClose: () => void }) {
 }
 
 function DeleteSheet({ onClose }: { onClose: () => void }) {
+  const sheet = useSheet(onClose);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -120,11 +123,11 @@ function DeleteSheet({ onClose }: { onClose: () => void }) {
     setBusy(false);
   }
   return (
-    <Sheet title="Hapus akun?" onClose={onClose}>
+    <Sheet title="Hapus akun?" sheet={sheet}>
       <Txt>{DELETE_WARNING}</Txt>
       <Field label="Ketik HAPUS untuk lanjut" autoCapitalize="characters" autoCorrect={false} autoComplete="off" value={typed} error={error} onChangeText={setTyped} />
       <Button variant="danger" label={busy ? "Menghapus…" : "Hapus permanen"} disabled={busy || typed.trim() !== "HAPUS"} onPress={remove} />
-      <Button variant="ghost" label="Batal" onPress={onClose} />
+      <Button variant="ghost" label="Batal" onPress={sheet.close} />
     </Sheet>
   );
 }
