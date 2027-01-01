@@ -28,6 +28,7 @@ Jangan mengarang jawaban untuk keputusan yang masih terbuka: tanyakan saat fasen
 
 - Kerjakan satu fase dari `docs/05-rencana-kerja.md` dalam satu waktu. Berhenti dan laporkan setelah syarat selesainya terpenuhi.
 - Aturan habit (streak, token, tahap pohon, antrean) ditulis sekali di `packages/core` sebagai fungsi murni dengan unit test. Jangan ditulis ulang di aplikasi.
+- Muat data, antrean aksi, timer, dan teks yang dipakai web dan Android ditulis sekali di `packages/data`, tanpa React.
 - Tanggal habit adalah string `YYYY-MM-DD` menurut zona waktu pengguna. Jangan menurunkannya dari timestamp UTC.
 - Setiap aksi offline punya ID unik, dan server memprosesnya tepat satu kali.
 - Semua tabel milik pengguna harus terkunci per pengguna di database, dan ada test bahwa pengguna A tidak bisa membaca data pengguna B.

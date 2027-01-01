@@ -1,13 +1,13 @@
 "use client";
 
 import { isReached } from "@nyawit/core";
+import { type HabitRow, findLog } from "@nyawit/data";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AmountDialog } from "@/components/dialogs";
-import { findLog, useData } from "@/components/data";
+import { useData } from "@/components/data";
 import { HabitIcon, Icon } from "@/components/icon";
 import { Bar } from "@/components/ui-bits";
-import type { HabitRow } from "@/lib/load";
 import { cn } from "@/lib/utils";
 
 /** Waktu timer berjalan, `menit:detik`. */

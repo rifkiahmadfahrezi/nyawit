@@ -6,7 +6,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "pnpm --filter web dev",
-    "test": "pnpm --filter @nyawit/core test",
+    "test": "pnpm --filter @nyawit/core --filter @nyawit/data test",
     "test:db": "node --test supabase/tests/*.test.ts",
     "typecheck": "pnpm -r --parallel typecheck"
   },

@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/icon";
 import { Animasi } from "@/components/sawit";
-import { POTS, type Pot } from "@/lib/load";
+import { POTS, type Pot } from "@nyawit/data";
 
 export function PotPicker({ value, onChange }: { value: Pot; onChange: (pot: Pot) => void }) {
   return (

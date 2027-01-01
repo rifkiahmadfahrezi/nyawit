@@ -17,6 +17,7 @@
     "@lottiefiles/dotlottie-react": "^0.22.6",
     "@lottiefiles/dotlottie-web": "^0.86.0",
     "@nyawit/core": "workspace:*",
+    "@nyawit/data": "workspace:*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/postcss": "^4.3.5",

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { DataProvider } from "@/components/data";
 import { Nav } from "@/components/nav";
-import { loadAppData } from "@/lib/load";
+import { loadAppData } from "@nyawit/data";
 import { supabaseServer } from "@/lib/supabase-server";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {

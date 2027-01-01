@@ -1,15 +1,15 @@
 "use client";
 
 import { MAX_TOKENS, STAGE_NAMES, consistency } from "@nyawit/core";
+import { type HabitRow, STAGE_TEXT, findLog, stageHint } from "@nyawit/data";
 import { useState } from "react";
-import { findLog, useData, useTree } from "@/components/data";
+import { useData, useTree } from "@/components/data";
 import { Icon } from "@/components/icon";
 import { Sawit } from "@/components/sawit";
 import { Button } from "@/components/ui/button";
 import { DialogModal as Modal } from "@/components/ui/dialog-modal";
 import { NumberField } from "@/components/ui/number-field";
 import { TextareaField } from "@/components/ui/textarea-field";
-import type { HabitRow } from "@/lib/load";
 import { cn } from "@/lib/utils";
 
 /** Mengubah jumlah hari ini. Yang dikirim selisihnya, supaya input dari perangkat lain tidak tertimpa. */
@@ -89,20 +89,6 @@ export function FreezeDialog({ habit, tokens, onClose }: { habit: HabitRow; toke
       </div>
     </Modal>
   );
-}
-
-const STAGE_TEXT = [
-  "Masih bibit, masih lucu-lucunya. Satu hari aktif sudah bikin dia senang.",
-  "Mulai berdaun. Nggak usah buru-buru, sawit juga nggak buru-buru.",
-  "Pelan-pelan tapi stabil. Terus begini, pohonmu bisa mulai berbuah.",
-  "Sudah berbuah. Ternyata telaten ada hasilnya.",
-  "Rimbun dan lebat. Tetangga mulai nanya pupuknya apa.",
-  "Sudah dewasa. Potnya mulai sesak, tapi dia nggak ngeluh.",
-  "Sudah jadi sawit besar. Duduk dulu di bawahnya, kamu pantas ngadem.",
-];
-
-export function stageHint(stage: number, daysToNext: number | null): string {
-  return daysToNext === null ? "Tahap paling tinggi. Mantap." : `${daysToNext} hari aktif lagi jadi ${STAGE_NAMES[stage]!.toLowerCase()}`;
 }
 
 export function TreeDialog({ onClose }: { onClose: () => void }) {

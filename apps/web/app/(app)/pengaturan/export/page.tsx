@@ -9,7 +9,7 @@ import { BackHeader } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { FieldRadio } from "@/components/ui/field-radio";
 import { SelectField } from "@/components/ui/select-field";
-import { loadAppData } from "@/lib/load";
+import { loadAppData } from "@nyawit/data";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 
 function download(name: string, type: string, content: string) {

@@ -1,10 +1,9 @@
 "use client";
 
 import { type DayStatus, type HabitLog, addDays, dayStatus, habitStart, isoWeekday } from "@nyawit/core";
+import { type HabitRow, formatDate } from "@nyawit/data";
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "@/components/icon";
-import { formatDate } from "@/lib/format";
-import type { HabitRow } from "@/lib/load";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<Exclude<DayStatus, "none">, string> = {

@@ -2,7 +2,7 @@
 
 import { type DotLottie, DotLottieReact, setWasmUrl } from "@lottiefiles/dotlottie-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Pot } from "@/lib/load";
+import type { Pot } from "@nyawit/data";
 import { cn } from "@/lib/utils";
 
 setWasmUrl("/dotlottie-player.wasm"); // bawaannya dari CDN

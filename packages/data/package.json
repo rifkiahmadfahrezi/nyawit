@@ -1,0 +1,17 @@
+{
+  "name": "@nyawit/data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": { "@hugeicons/core-free-icons": "^4.5.2", "@nyawit/core": "workspace:*" },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^24",
+    "typescript": "~6.0.3"
+  }
+}
