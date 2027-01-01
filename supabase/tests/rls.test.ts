@@ -1,31 +1,10 @@
-// Butuh `pnpm supabase start`. Memakai dua akun sungguhan lewat API, bukan lewat SQL.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
-import { type SupabaseClient, createClient } from "@supabase/supabase-js";
+import { type User, admin, anon, createUser, removeUsers } from "./helpers.ts";
 
-const env = JSON.parse(
-  execFileSync("pnpm", ["exec", "supabase", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
-) as Record<string, string>;
-const connect = (key: string) =>
-  createClient(env.API_URL!, key, { auth: { persistSession: false, autoRefreshToken: false } });
-
-const admin = connect(env.SERVICE_ROLE_KEY!);
-const anon = connect(env.ANON_KEY!);
 const TABLES = ["profiles", "habits", "habit_logs", "habit_reminders", "sync_ops"];
-type User = { id: string; db: SupabaseClient };
 let a: User, b: User, habitB: string;
-
-async function createUser(): Promise<User> {
-  const email = `${randomUUID()}@example.com`;
-  const password = randomUUID();
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  assert.ifError(error);
-  const db = connect(env.ANON_KEY!);
-  assert.ifError((await db.auth.signInWithPassword({ email, password })).error);
-  return { id: data.user!.id, db };
-}
 
 const habit = { name: "Minum air", type: "count", target_value: 8, unit: "gelas", frequency: "daily" };
 
@@ -41,9 +20,7 @@ before(async () => {
   assert.ifError((await admin.from("sync_ops").insert({ user_id: b.id, op_id: randomUUID() })).error);
 });
 
-after(async () => {
-  await Promise.all([a, b].filter(Boolean).map((u) => admin.auth.admin.deleteUser(u.id)));
-});
+after(() => removeUsers(a, b));
 
 for (const table of TABLES) {
   test(`${table}: B melihat datanya, A dan anon tidak`, async () => {
