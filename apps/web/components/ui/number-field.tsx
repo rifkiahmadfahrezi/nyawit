@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import {
   Field,
@@ -357,15 +359,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 onClick={() => step_(1)}
                 className="px-1.5 text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:pointer-events-none"
               >
-                <svg viewBox="0 0 12 12" className="size-3" fill="none">
-                  <path
-                    d="M2.5 7L6 3.5L9.5 7"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2} className="size-3.5" />
               </button>
               <button
                 type="button"
@@ -377,15 +371,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 onClick={() => step_(-1)}
                 className="px-1.5 text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:pointer-events-none"
               >
-                <svg viewBox="0 0 12 12" className="size-3" fill="none">
-                  <path
-                    d="M2.5 5L6 8.5L9.5 5"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} className="size-3.5" />
               </button>
             </div>
           )}

@@ -17,7 +17,7 @@ export function PotPicker({ value, onChange }: { value: Pot; onChange: (pot: Pot
             <input type="radio" name="pot" className="peer sr-only" aria-label={`Pot ${pot}`} checked={value === pot} onChange={() => onChange(pot)} />
             <Animasi id="diam-2" pot={pot} loop className="size-22" />
             <span className="absolute top-2 right-2 hidden size-6 items-center justify-center rounded-full bg-[#3E7A4C] text-white peer-checked:flex">
-              <Icon name="check" className="size-4 stroke-3" />
+              <Icon name="check" className="size-4" strokeWidth={3} />
             </span>
           </label>
         ))}

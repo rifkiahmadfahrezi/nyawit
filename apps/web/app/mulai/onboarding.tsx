@@ -27,7 +27,7 @@ const STEPS = [
     text: "Satu ketukan cukup. Lewat sehari pun tidak apa-apa.",
     art: (
       <span className="flex size-12 items-center justify-center rounded-full bg-[#3E7A4C] text-white">
-        <Icon name="check" className="size-7 stroke-[2.6]" />
+        <Icon name="check" className="size-7" strokeWidth={2.6} />
       </span>
     ),
   },

@@ -81,7 +81,7 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
           className="flex size-11 items-center justify-center rounded-full"
         >
           <span className="flex size-7.5 items-center justify-center rounded-full bg-[#3E7A4C] text-white">
-            <Icon name="check" className="size-[18px] stroke-[2.6]" />
+            <Icon name="check" className="size-[18px]" strokeWidth={2.6} />
           </span>
         </button>
       ) : habit.type === "count" ? (

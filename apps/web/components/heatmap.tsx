@@ -25,8 +25,8 @@ const STYLES: Record<DayStatus, string> = {
 function Cell({ status, title }: { status: DayStatus; title?: string }) {
   return (
     <span title={title} className={cn("flex size-3.5 items-center justify-center rounded-[4px]", STYLES[status])}>
-      {status === "freeze" && <Icon name="snow" className="size-2.5 stroke-[3]" />}
-      {status === "slip" && <Icon name="close" className="size-2.5 stroke-[3]" />}
+      {status === "freeze" && <Icon name="snow" className="size-2.5" strokeWidth={3} />}
+      {status === "slip" && <Icon name="close" className="size-2.5" strokeWidth={3} />}
     </span>
   );
 }
