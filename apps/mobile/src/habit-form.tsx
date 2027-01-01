@@ -9,10 +9,10 @@ import { useData } from "./data";
 import { TONE_DOTS, useTheme } from "./theme";
 import { BackHeader, Button, ErrorText, Field, Icon, Screen, Segmented, Txt } from "./ui";
 
-export function HabitForm({ habit }: { habit?: HabitRow }) {
+export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialName?: string }) {
   const theme = useTheme();
   const { saveHabit, toast } = useData();
-  const [draft, setDraft] = useState(() => habitDraft(habit));
+  const [draft, setDraft] = useState(() => habitDraft(habit, initialName));
   const [errors, setErrors] = useState<Partial<Record<keyof HabitInput | "form", string>>>({});
   const [busy, setBusy] = useState(false);
   const { type, days } = draft;
