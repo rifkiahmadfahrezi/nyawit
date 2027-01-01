@@ -1,0 +1,38 @@
+/* Token NYAWIT. Nilai terang dari DS-Fondasi, nilai gelap dari Dashboard-Gelap dan Detail-Habit-Gelap. */
+:root {
+  --primary: #3E7A4C;
+  --on-primary: #FFFFFF;
+  --primary-dark: #2C5A38;
+  --primary-tint: #E4EEDF;
+  --accent: #E8A33D;
+  --accent-tint: #FBEBC8;
+  --background: #F8F7EF;
+  --surface: #FFFFFF;
+  --text-primary: #232620;
+  --text-secondary: #5E6758;
+  --border: #E4E2D4;
+  --success: #4C9A5E;
+  --danger: #D9634F;
+  --freeze: #D3E8F3;
+
+  --radius-card: 16px;
+  --radius-button: 12px;
+
+  /* Plus Jakarta Sans: display 28/800, heading 20/700, body 15/500, caption 13/400, angka 24/800 tabular-nums */
+  --font: "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Jarak: 4 8 12 16 24 32 48 */
+}
+
+[data-theme="dark"] {
+  --primary: #4C9A5E;
+  --on-primary: #0F1A12;
+  --primary-tint: #2A3B2E;
+  --accent: #F0C070;
+  --accent-tint: #41341A;
+  --background: #1B211C;
+  --surface: #232A24;
+  --text-primary: #EDECE2;
+  --text-secondary: #A6AFA0;
+  --border: #343D35;
+  --freeze: #263F4E;
+}

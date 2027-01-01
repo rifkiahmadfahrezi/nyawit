@@ -1,0 +1,42 @@
+project_id = "nyawit"
+
+# Port 563xx supaya bisa jalan bareng proyek Supabase lain.
+[api]
+port = 56321
+schemas = ["public"]
+
+[db]
+port = 56322
+shadow_port = 56320
+major_version = 17
+
+[local_smtp]
+port = 56324
+
+[studio]
+enabled = false
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[analytics]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+minimum_password_length = 8
+
+[auth.email]
+enable_confirmations = true
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"

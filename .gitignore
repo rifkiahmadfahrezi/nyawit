@@ -1,0 +1,14 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.expo/
+dist/
+apps/mobile/android/
+apps/mobile/ios/
+supabase/.temp/
+supabase/.branches/
+.env*
+!.env.example
+*.log
+.DS_Store

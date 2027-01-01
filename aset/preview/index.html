@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animasi NYAWIT</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7EF,#1B1F2B);--ink:light-dark(#232620,#F3F1E4);--sun:light-dark(#F9DD94,#2C3550);--card:light-dark(#FFFFFF,#2C3550);--line:light-dark(#8B8F7E,#8A93AD);--go:light-dark(#2F6A3E,#A9DDB2);--on:light-dark(#FFFFFF,#14301B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 8px}h2{font-size:26px;line-height:1.15;font-weight:800;margin:0 0 4px}p{margin:0;max-width:62ch}
+.w{max-width:1240px;margin:auto;padding-inline:20px}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:44px;padding:10px 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}button[aria-pressed=true],.go{background:var(--go);color:var(--on);border-color:var(--go)}button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--sun);padding-block:32px}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:center}
+#main{width:100%;max-width:520px;aspect-ratio:1;margin:auto}fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:600;padding:0;margin-bottom:8px}.row{display:flex;flex-wrap:wrap;gap:8px}
+#pots button{width:44px;padding:0;border:3px solid var(--card)}#pots button[aria-pressed=true]{border-color:var(--ink)}#stat{margin-top:16px;min-height:1.6em}
+@media(max-width:720px){.hero .w{grid-template-columns:minmax(0,1fr)}#main{max-width:300px;order:-1}.hero{padding-block:16px 28px}}
+</style>
+<section class="hero"><div class="w"><div>
+<h1>Animasi NYAWIT</h1><p>Maskot sawit dalam 7 tahap, dari bibit sampai sawit besar yang berbuah lebat. Coba seperti di aplikasi: check-in, lalu naikkan tahapnya. Di tahap 7, ketuk pohonnya 5 kali dengan cepat. Tamunya bergantian.</p>
+<fieldset><legend>Tahap</legend><div class="row" id="stages"></div></fieldset>
+<fieldset><legend>Warna pot</legend><div class="row" id="pots"></div></fieldset>
+<fieldset><legend>Momen</legend><div class="row"><button class="go" id="b-check">Check-in</button><button id="b-grow">Naik tahap</button><button id="b-party">Semua selesai</button><button id="b-wait">Menunggu</button><button id="b-egg">Easter egg</button></div></fieldset>
+<p id="stat" role="status">Memuat animasi…</p></div>
+<div id="main" role="img" aria-label="Maskot pohon sawit NYAWIT"></div></div></section>
+<style>
+.band{padding-block:40px 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px 12px;margin-top:16px}.grid button{all:unset;cursor:pointer;text-align:center;border-radius:20px;padding-bottom:10px}.grid button:focus-visible{outline:3px solid var(--go)}
+.pic{aspect-ratio:1;max-width:210px;margin:auto}.grid b{display:block;line-height:1.3}.grid code{font-size:13px;overflow-wrap:anywhere}#obj .pic{max-width:280px}#obj{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}footer{padding:24px 0 48px}
+</style>
+<main class="w">
+<section class="band"><h2>Maskot per momen</h2><p>Kartu mengikuti tahap dan warna pot yang dipilih di atas. Ketuk kartu untuk memutar ulang.</p><div class="grid" id="moods"></div></section>
+<section class="band"><h2>Objek tanpa maskot</h2><p>Untuk token Hari Bebas dan status koneksi.</p><div class="grid" id="obj"></div></section>
+<footer>Nama di bawah tiap kartu sama dengan nama animasi di file <code>.lottie</code>.</footer></main>
+<script src="lottie_svg.min.js"></script>
+<script src="animasi.js"></script>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STAGES=['Bibit','Kecambah','Pohon muda','Berbuah','Rimbun','Dewasa','Sawit besar'],POTS={Kuning:'#E8A33D',Terakota:'#D9825F',Biru:'#9CC7D9',Pink:'#E7A9A0',Hijau:'#B8D4A8',Ungu:'#C9B8E3'};
+let DB={},stage=3,pot='Pink',cur,cards=[];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).concat(1);
+function paint(o,c){if(Array.isArray(o))return o.map(x=>paint(x,c));if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=paint(o[k],c);if(o.ty==='fl'&&o.nm==='pot')r.c={a:0,k:c};return r}return o}
+const make=(el,id,loop)=>{const a=lottie.loadAnimation({container:el,renderer:'svg',loop,autoplay:!still,animationData:paint(DB[id],rgb(POTS[pot]))});if(still)a.goToAndStop(0,true);return a};
+function show(id,loop,msg,then){if(cur)cur.destroy();cur=make($('main'),id,loop);$('stat').textContent=msg;if(!loop){if(still)then();else cur.addEventListener('complete',()=>setTimeout(then,0))}}
+const idle=()=>show('diam-'+stage,true,'Tahap '+stage+': '+STAGES[stage-1]);
+function sync(all){[...$('stages').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===stage));[...$('pots').children].forEach(b=>b.setAttribute('aria-pressed',b.title===pot));$('b-grow').textContent=stage<7?'Naik tahap':'Ulang dari bibit';if(all)draw()}
+const M=[['diam','Diam','Keadaan biasa',1],['check-in','Check-in','Habit dicentang',0],['merayakan','Merayakan','Semua habit selesai',1],['menunggu','Menunggu','Konsistensi turun',1],['tumbuh','Tumbuh','Naik ke tahap berikutnya',0]];
+const O=[['hari-bebas','Hari Bebas','Token dipakai atau didapat',0],['offline','Offline','Check-in menunggu di antrean',1],['sinkron','Sinkron','Antrean sudah terkirim',0]];
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const a=e.target._a;if(a&&!still)e.isIntersecting?a.play():a.pause()}));
+function draw(){cards.forEach(a=>a.destroy());cards=[];seen.disconnect();
+ const put=(box,list,withStage)=>{box.innerHTML=list.map(([k,n,d])=>{const id=withStage?k+'-'+(k==='tumbuh'?Math.min(stage,6):stage):k;return `<button data-id="${id}"><div class="pic"></div><b>${n}</b>${d}<br><code>${id}</code></button>`}).join('');
+  [...box.children].forEach((b,i)=>{const p=b.firstChild,a=make(p,b.dataset.id,!!list[i][3]);p._a=a;cards.push(a);if(still)a.goToAndStop(list[i][3]?0:a.totalFrames-1,true);b.onclick=()=>a.goToAndPlay(0,true);seen.observe(p)})};
+ put($('moods'),M,true);put($('obj'),O,false)}
+$('stages').innerHTML=STAGES.map((n,i)=>`<button>${i+1}. ${n}</button>`).join('');$('pots').innerHTML=Object.entries(POTS).map(([n,h])=>`<button title="${n}" aria-label="Pot ${n}" style="background:${h}"></button>`).join('');
+[...$('stages').children].forEach((b,i)=>b.onclick=()=>{stage=i+1;sync(1);idle()});[...$('pots').children].forEach(b=>b.onclick=()=>{pot=b.title;sync(1);idle()});
+$('b-check').onclick=()=>show('check-in-'+stage,false,'Check-in tercatat',idle);
+$('b-party').onclick=()=>show('merayakan-'+stage,true,'Semua habit hari ini selesai');$('b-wait').onclick=()=>show('menunggu-'+stage,true,'Menunggu dengan sabar');
+const EGGS=[['easter-egg-gembul','Mas Gembul nyolong buah sawit!'],['easter-egg-luwak','Ada luwak mencuri buah sawit!']];let eg=0;const egg=()=>{const [id,msg]=EGGS[eg++%2];if(stage!==7){stage=7;sync(1)}show(id,false,msg,idle)};$('b-egg').onclick=egg;
+let taps=0,last=0;$('main').onclick=()=>{if(stage!==7||$('b-egg').disabled)return;const n=Date.now();taps=n-last<800?taps+1:1;last=n;if(taps===5){taps=0;egg()}};
+$('b-grow').onclick=()=>{if(stage>6){stage=1;sync(1);return idle()}const s=stage;show('tumbuh-'+s,false,'Naik ke tahap '+(s+1),()=>{stage=s+1;sync(1);idle()})};
+sync();document.querySelectorAll('.hero button').forEach(b=>b.disabled=true);
+Promise.resolve(window.ANIMASI).then(a=>{a.forEach(x=>DB[x.id]=x.data);document.querySelectorAll('.hero button').forEach(b=>b.disabled=false);draw();idle()}).catch(()=>$('stat').textContent='Animasi gagal dimuat. Muat ulang halaman ini.');
+}</script></body></html>
