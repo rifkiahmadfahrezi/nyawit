@@ -6,6 +6,7 @@
     "@nyawit/core": "workspace:*",
     "expo": "~58.1.5",
     "expo-status-bar": "~58.0.6",
+    "lottie-react-native": "~7.5.4",
     "react": "19.3.0",
     "react-native": "0.88.2"
   },
@@ -14,9 +15,11 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "typecheck": "tsc --noEmit"
+    "assets": "mkdir -p assets/animasi && cp ../../aset/animasi/json/*.json ../../aset/animasi/warnaPot.ts assets/animasi/",
+    "start": "pnpm run assets && expo start",
+    "android": "pnpm run assets && expo run:android",
+    "apk": "pnpm run assets && expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a",
+    "typecheck": "pnpm run assets && tsc --noEmit"
   },
   "private": true
 }

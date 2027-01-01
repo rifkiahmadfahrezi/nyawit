@@ -16,3 +16,4 @@ apps/web/public/animasi/
 apps/web/public/*.wasm
 .open-next/
 .wrangler/
+apps/mobile/assets/animasi/
