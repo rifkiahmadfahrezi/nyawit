@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { DataProvider } from "../../data";
+import { useReducedMotion } from "../../motion";
 import { Onboarding } from "../../onboarding";
 import { leave, supabase } from "../../supabase";
 import { useTheme } from "../../theme";
@@ -10,6 +11,7 @@ import { Button, Txt } from "../../ui";
 
 export default function AppLayout() {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   // `null` berarti akun ini belum onboarding.
   const [data, setData] = useState<AppData | null | "loading" | "failed">("loading");
 
@@ -41,7 +43,11 @@ export default function AppLayout() {
   }
   return (
     <DataProvider initial={data}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background }, animation: reduced ? "none" : "ios_from_right" }}>
+        {/* Form punya tombol tutup, jadi datang dari bawah. */}
+        <Stack.Screen name="habit/baru" options={{ animation: reduced ? "none" : "slide_from_bottom" }} />
+        <Stack.Screen name="habit/[id]/edit" options={{ animation: reduced ? "none" : "slide_from_bottom" }} />
+      </Stack>
     </DataProvider>
   );
 }

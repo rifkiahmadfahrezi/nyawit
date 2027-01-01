@@ -1,8 +1,9 @@
 import { STAGE_NAMES, consistency } from "@nyawit/core";
 import { STAGE_TEXT, stageHint } from "@nyawit/data";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useData, useTree } from "./data";
+import { Tap, useSheet } from "./motion";
 import { Sawit } from "./sawit";
 import { useTheme } from "./theme";
 import { Icon, Sheet, Txt } from "./ui";
@@ -20,7 +21,7 @@ export function TreeCard() {
       : stageHint(tree.stage, tree.daysToNext);
   return (
     <>
-      <Pressable
+      <Tap
         accessibilityRole="button"
         accessibilityLabel={`${tree.allDone ? "Selesai semua!" : name}. ${hint}`}
         onPress={() => setOpen(true)}
@@ -42,20 +43,21 @@ export function TreeCard() {
           </Txt>
         </View>
         <Icon name="right" color={theme.muted} size={20} />
-      </Pressable>
+      </Tap>
       {open && <TreeSheet onClose={() => setOpen(false)} />}
     </>
   );
 }
 
 function TreeSheet({ onClose }: { onClose: () => void }) {
+  const sheet = useSheet(onClose);
   const theme = useTheme();
   const { profile, logs, today } = useData();
   const tree = useTree();
   const percent = consistency(tree.active, logs, today, profile.timezone);
   const name = STAGE_NAMES[tree.stage - 1]!;
   return (
-    <Sheet title={name} onClose={onClose}>
+    <Sheet title={name} sheet={sheet}>
       <View style={{ alignItems: "center", gap: 8 }}>
         <Sawit stage={tree.stage} pot={profile.pot} size={224} mood={tree.mood} label={`Maskot pohon sawit, ${name}`} tappable />
         <Txt color={theme.muted}>

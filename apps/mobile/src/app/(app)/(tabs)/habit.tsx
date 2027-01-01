@@ -2,8 +2,9 @@ import { buildStreak } from "@nyawit/core";
 import { type HabitRow, cleanText, habitGroups, scheduleText } from "@nyawit/data";
 import { router } from "expo-router";
 import { type ReactNode, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useData } from "../../../data";
+import { FadeIn, Reflow, Tap } from "../../../motion";
 import { useTheme } from "../../../theme";
 import { Button, Field, HabitIcon, Icon, IconButton, Screen, Txt } from "../../../ui";
 
@@ -47,16 +48,18 @@ export default function SemuaHabit() {
         {build.length > 0 && (
           <View style={{ gap: 8 }}>
             {build.map((habit, i) => (
-              <Row key={habit.id} habit={habit} detail={scheduleText(habit)}>
-                {sorting ? (
-                  <>
-                    <IconButton icon="up" label={`Naikkan ${habit.name}`} disabled={i === 0} onPress={() => move(i, -1)} />
-                    <IconButton icon="down" label={`Turunkan ${habit.name}`} disabled={i === build.length - 1} onPress={() => move(i, 1)} />
-                  </>
-                ) : (
-                  <StreakBadge streak={buildStreak(habit, logs, today).streak} />
-                )}
-              </Row>
+              <Reflow key={habit.id}>
+                <Row habit={habit} detail={scheduleText(habit)}>
+                  {sorting ? (
+                    <>
+                      <IconButton icon="up" label={`Naikkan ${habit.name}`} disabled={i === 0} onPress={() => move(i, -1)} />
+                      <IconButton icon="down" label={`Turunkan ${habit.name}`} disabled={i === build.length - 1} onPress={() => move(i, 1)} />
+                    </>
+                  ) : (
+                    <StreakBadge streak={buildStreak(habit, logs, today).streak} />
+                  )}
+                </Row>
+              </Reflow>
             ))}
           </View>
         )}
@@ -79,7 +82,7 @@ export default function SemuaHabit() {
 
         {archived.length > 0 && (
           <View style={{ borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: theme.ring }}>
-            <Pressable
+            <Tap
               accessibilityRole="button"
               accessibilityState={{ expanded: showArchived }}
               accessibilityLabel={`Habit Diarsipkan, ${archived.length}`}
@@ -92,28 +95,28 @@ export default function SemuaHabit() {
                 {archived.length}
               </Txt>
               <Icon name={showArchived ? "up" : "down"} color={theme.muted} size={20} />
-            </Pressable>
+            </Tap>
             {showArchived && (
-              <View style={{ gap: 8, padding: 8, paddingTop: 0 }}>
+              <FadeIn style={{ gap: 8, padding: 8, paddingTop: 0 }}>
                 {archived.map((habit) => (
                   <Row key={habit.id} habit={habit} detail="Riwayatnya tetap ada">
-                    <Button variant="outline" label="Aktifkan" onPress={async () => toast((await saveHabit(habit.id, { archived_at: null })) ?? `${habit.name} aktif lagi.`)} />
+                    <Button variant="outline" label="Aktifkan" accessibilityLabel={`Aktifkan lagi ${habit.name}`} onPress={async () => toast((await saveHabit(habit.id, { archived_at: null })) ?? `${habit.name} aktif lagi.`)} />
                   </Row>
                 ))}
-              </View>
+              </FadeIn>
             )}
           </View>
         )}
       </Screen>
       {!sorting && (
-        <Pressable
+        <Tap
           accessibilityRole="button"
           accessibilityLabel="Tambah habit"
           onPress={() => router.push("/habit/baru")}
           style={{ position: "absolute", right: 16, bottom: 20, width: 56, height: 56, alignItems: "center", justifyContent: "center", borderRadius: 28, backgroundColor: theme.primary, elevation: 6 }}
         >
           <Icon name="plus" color={theme.onPrimary} size={26} />
-        </Pressable>
+        </Tap>
       )}
     </View>
   );
@@ -123,7 +126,7 @@ function Row({ habit, detail, children }: { habit: HabitRow; detail: string; chi
   const theme = useTheme();
   return (
     <View style={{ minHeight: 68, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface }}>
-      <Pressable accessibilityRole="link" onPress={() => router.push(`/habit/${habit.id}`)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Tap accessibilityRole="link" onPress={() => router.push(`/habit/${habit.id}`)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
         <HabitIcon habit={habit} />
         <View style={{ flex: 1 }}>
           <Txt size="strong">{habit.name}</Txt>
@@ -131,7 +134,7 @@ function Row({ habit, detail, children }: { habit: HabitRow; detail: string; chi
             {detail}
           </Txt>
         </View>
-      </Pressable>
+      </Tap>
       {children}
     </View>
   );

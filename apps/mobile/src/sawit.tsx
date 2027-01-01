@@ -1,26 +1,12 @@
 /// <reference types="expo/types" />
 import type { Pot } from "@nyawit/data";
 import LottieView from "lottie-react-native";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Pressable, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, View } from "react-native";
 import { gantiWarnaPot, WARNA_POT } from "../assets/animasi/warnaPot";
+import { useReducedMotion } from "./motion";
 
 const files = require.context("../assets/animasi", false, /\.json$/);
-
-let reducedMotion = false;
-const useReducedMotion = () =>
-  useSyncExternalStore(
-    (notify) => {
-      const update = (value: boolean) => {
-        reducedMotion = value;
-        notify();
-      };
-      void AccessibilityInfo.isReduceMotionEnabled().then(update);
-      const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", update);
-      return () => subscription.remove();
-    },
-    () => reducedMotion,
-  );
 
 type AnimasiProps = { id: string; pot: Pot; size: number; loop?: boolean; onEnd?: () => void };
 

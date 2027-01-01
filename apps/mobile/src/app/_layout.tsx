@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useState } from "react";
 import { AppState, View } from "react-native";
+import { useReducedMotion } from "../motion";
 import { supabase } from "../supabase";
 import { applyTheme, readTheme, useTheme } from "../theme";
 
@@ -14,6 +15,7 @@ export const useSession = () => useContext(SessionContext);
 
 export default function RootLayout() {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   // `undefined` berarti sesi tersimpan belum selesai dibaca.
   const [session, setSession] = useState<Session | null>();
 
@@ -34,7 +36,7 @@ export default function RootLayout() {
   return (
     <SessionContext.Provider value={session}>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background }, animation: reduced ? "none" : "fade" }}>
         <Stack.Protected guard={session !== null}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>

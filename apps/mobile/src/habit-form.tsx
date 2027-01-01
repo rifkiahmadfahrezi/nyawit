@@ -4,8 +4,9 @@ import {
 } from "@nyawit/data";
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Pressable, View } from "react-native";
+import { KeyboardAvoidingView, View } from "react-native";
 import { useData } from "./data";
+import { FadeIn, Pop, Tap } from "./motion";
 import { TONE_DOTS, useTheme } from "./theme";
 import { BackHeader, Button, ErrorText, Field, Icon, Screen, Segmented, Txt } from "./ui";
 
@@ -52,7 +53,7 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
               const checked = draft.icon === key;
               return (
                 <View key={key} style={{ width: "16.66%", alignItems: "center" }}>
-                  <Pressable
+                  <Tap
                     accessibilityRole="radio"
                     accessibilityLabel={label}
                     accessibilityState={{ checked }}
@@ -63,7 +64,7 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
                     }}
                   >
                     <Icon name={key} color={checked ? theme.primaryDark : theme.muted} size={22} />
-                  </Pressable>
+                  </Tap>
                 </View>
               );
             })}
@@ -74,7 +75,7 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
           <Txt size="strong">Warna</Txt>
           <View accessibilityRole="radiogroup" accessibilityLabel="Warna" style={{ flexDirection: "row", gap: 12 }}>
             {TONES.map((tone) => (
-              <Pressable
+              <Tap
                 key={tone}
                 accessibilityRole="radio"
                 accessibilityLabel={TONE_NAMES[tone]}
@@ -83,9 +84,13 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
                 style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24, borderWidth: 2, borderColor: draft.color === tone ? TONE_DOTS[tone] : "transparent" }}
               >
                 <View style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 18, backgroundColor: TONE_DOTS[tone] }}>
-                  {draft.color === tone && <Icon name="check" color="#232620" size={20} />}
+                  {draft.color === tone && (
+                    <Pop>
+                      <Icon name="check" color="#232620" size={20} />
+                    </Pop>
+                  )}
                 </View>
-              </Pressable>
+              </Tap>
             ))}
           </View>
         </View>
@@ -94,7 +99,7 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
           <>
             <Segmented label="Tipe habit" value={type} onChange={(next) => change({ type: next })} options={TYPE_OPTIONS} />
             {type !== "boolean" && (
-              <View style={{ flexDirection: "row", gap: 12 }}>
+              <FadeIn style={{ flexDirection: "row", gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Field
                     label="Target"
@@ -120,16 +125,16 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
                     style={type === "duration" && { backgroundColor: theme.track, color: theme.muted }}
                   />
                 </View>
-              </View>
+              </FadeIn>
             )}
             <Segmented label="Frekuensi" value={draft.frequency} onChange={(next) => change({ frequency: next })} options={FREQUENCY_OPTIONS} />
             {draft.frequency === "custom" && (
-              <View style={{ gap: 8 }}>
+              <FadeIn style={{ gap: 8 }}>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 }}>
                   {[1, 2, 3, 4, 5, 6, 7].map((day) => {
                     const checked = days.includes(day);
                     return (
-                      <Pressable
+                      <Tap
                         key={day}
                         accessibilityRole="checkbox"
                         accessibilityLabel={dayName(day)}
@@ -143,12 +148,12 @@ export function HabitForm({ habit, initialName }: { habit?: HabitRow; initialNam
                         <Txt size="caption" color={checked ? theme.primaryDark : theme.text} style={{ fontWeight: checked ? 700 : 500 }}>
                           {dayName(day)}
                         </Txt>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </View>
                 {errors.frequency_days && <ErrorText>{errors.frequency_days}</ErrorText>}
-              </View>
+              </FadeIn>
             )}
             {habit && (
               <Txt size="caption" color={theme.muted}>

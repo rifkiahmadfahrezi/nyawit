@@ -1,6 +1,7 @@
 import { type IconName, ONBOARDING_STEPS, type Pot, createProfile } from "@nyawit/data";
 import { useState } from "react";
 import { KeyboardAvoidingView, View } from "react-native";
+import { FadeIn } from "./motion";
 import { PotPicker } from "./pot-picker";
 import { leave, supabase } from "./supabase";
 import { useTheme } from "./theme";
@@ -33,7 +34,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           ))}
         </View>
         {step === 0 ? (
-          <>
+          <FadeIn key="langkah" x={-32} y={0} style={{ gap: 20 }}>
             <View style={{ gap: 8 }}>
               <Txt size="display" accessibilityRole="header">
                 Tiga langkah, tanpa ribet
@@ -57,9 +58,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             ))}
             <Button label="Lanjut" onPress={() => setStep(1)} />
             <Button variant="ghost" label="Keluar" onPress={() => void leave()} />
-          </>
+          </FadeIn>
         ) : (
-          <>
+          <FadeIn key="profil" x={32} y={0} style={{ gap: 20 }}>
             <Txt size="display" accessibilityRole="header">
               Kenalan dulu, yuk
             </Txt>
@@ -67,7 +68,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <PotPicker value={pot} onChange={setPot} />
             <Button label={busy ? "Sebentar…" : "Mulai menanam"} disabled={busy} onPress={submit} />
             <Button variant="ghost" label="Kembali" onPress={() => setStep(0)} />
-          </>
+          </FadeIn>
         )}
       </Screen>
     </KeyboardAvoidingView>

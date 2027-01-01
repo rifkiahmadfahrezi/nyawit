@@ -2,9 +2,9 @@ import { HABIT_IDEAS, QUICK_LOG_HINT, formatDate } from "@nyawit/data";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Keyboard, RefreshControl, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, useTree } from "../../../data";
 import { HabitCard } from "../../../habit-card";
+import { Bump } from "../../../motion";
 import { Sawit } from "../../../sawit";
 import { useTheme } from "../../../theme";
 import { TreeCard } from "../../../tree-card";
@@ -12,7 +12,6 @@ import { Bar, Button, Card, Chip, Field, Screen, Txt } from "../../../ui";
 
 export default function HariIni() {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const { profile, today, reload } = useData();
   const tree = useTree();
   const [refreshing, setRefreshing] = useState(false);
@@ -25,7 +24,7 @@ export default function HariIni() {
 
   return (
     <Screen
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[theme.primary]} progressViewOffset={insets.top} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[theme.primary]} />}
     >
       <View>
         <Txt size="caption" color={theme.muted}>
@@ -44,9 +43,11 @@ export default function HariIni() {
               <Txt size="strong" accessibilityRole="header">
                 Hari ini
               </Txt>
-              <Txt size="strong" color={theme.primaryDark}>
-                {tree.reached}/{tree.total} habit selesai
-              </Txt>
+              <Bump value={tree.reached}>
+                <Txt size="strong" color={theme.primaryDark}>
+                  {tree.reached}/{tree.total} habit selesai
+                </Txt>
+              </Bump>
             </View>
             <Bar ratio={tree.total ? tree.reached / tree.total : 0} color={theme.bar} height={8} />
           </View>

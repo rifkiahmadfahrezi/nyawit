@@ -1,5 +1,6 @@
 import { POTS, type Pot } from "@nyawit/data";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { Pop, Tap } from "./motion";
 import { Animasi } from "./sawit";
 import { useTheme } from "./theme";
 import { Icon, Txt } from "./ui";
@@ -11,7 +12,7 @@ export function PotPicker({ value, onChange }: { value: Pot; onChange: (pot: Pot
       <Txt size="strong">Pilih warna potmu</Txt>
       <View accessibilityRole="radiogroup" accessibilityLabel="Pilih warna potmu" style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 }}>
         {POTS.map((pot) => (
-          <Pressable
+          <Tap
             key={pot}
             accessibilityRole="radio"
             accessibilityLabel={`Pot ${pot}`}
@@ -24,11 +25,11 @@ export function PotPicker({ value, onChange }: { value: Pot; onChange: (pot: Pot
           >
             <Animasi id="diam-2" pot={pot} size={88} loop />
             {value === pot && (
-              <View style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "#3E7A4C" }}>
+              <Pop style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "#3E7A4C" }}>
                 <Icon name="check" color="#FFFFFF" size={16} strokeWidth={3} />
-              </View>
+              </Pop>
             )}
-          </Pressable>
+          </Tap>
         ))}
       </View>
     </View>
