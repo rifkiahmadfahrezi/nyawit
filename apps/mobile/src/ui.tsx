@@ -1,9 +1,10 @@
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ICONS, type IconName } from "@nyawit/data";
+import { HABIT_ICONS, type HabitRow, ICONS, type IconName } from "@nyawit/data";
+import { router } from "expo-router";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, type TextProps, View, type ScrollViewProps, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTheme } from "./theme";
+import { useTheme, useTone } from "./theme";
 
 const FONT = "Jakarta";
 
@@ -24,6 +25,70 @@ export function Icon({ name, color, size = 24, strokeWidth = 2 }: { name: IconNa
   return <HugeiconsIcon icon={ICONS[name]} color={color} size={size} strokeWidth={strokeWidth} />;
 }
 
+/** Ikon habit di kotak berwarna. */
+export function HabitIcon({ habit, size = 44 }: { habit: HabitRow; size?: number }) {
+  const tone = useTone(habit.color);
+  const icon = habit.icon && habit.icon in HABIT_ICONS ? (habit.icon as IconName) : "leaf";
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center", borderRadius: size * 0.32, backgroundColor: tone.bg }}>
+      <Icon name={icon} color={tone.fg} size={size / 2} />
+    </View>
+  );
+}
+
+/** Tombol ikon tanpa teks, minimal 48 dp. */
+export function IconButton({ icon, label, onPress, disabled = false, color }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({ width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
+    >
+      <Icon name={icon} color={color ?? theme.text} />
+    </Pressable>
+  );
+}
+
+/** Judul layar dengan tombol kembali. */
+export function BackHeader({ icon = "left", children, action }: { icon?: "left" | "close"; children: ReactNode; action?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginHorizontal: -8 }}>
+      <IconButton icon={icon} label={icon === "close" ? "Tutup" : "Kembali"} onPress={() => router.back()} />
+      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>{children}</View>
+      {action}
+    </View>
+  );
+}
+
+/** Pilihan berdampingan. */
+export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void }) {
+  const theme = useTheme();
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt size="strong">{label}</Txt>
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", padding: 4, borderRadius: 12, backgroundColor: theme.track }}>
+        {options.map(([key, text]) => (
+          <Pressable
+            key={key}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: value === key }}
+            onPress={() => onChange(key)}
+            style={{ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: value === key ? theme.surface : "transparent", elevation: value === key ? 1 : 0 }}
+          >
+            <Txt style={{ fontWeight: value === key ? 700 : 600 }} color={value === key ? theme.text : theme.muted}>
+              {text}
+            </Txt>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 /** Isi layar yang bisa digulir. */
 export function Screen({ contentContainerStyle, ...props }: ScrollViewProps) {
   const insets = useSafeAreaInsets();
@@ -32,7 +97,7 @@ export function Screen({ contentContainerStyle, ...props }: ScrollViewProps) {
       // Juga berlaku untuk Sheet di dalamnya: tanpa ini, ketukan pertama saat keyboard terbuka hanya menutup keyboard.
       keyboardShouldPersistTaps="handled"
       {...props}
-      contentContainerStyle={[{ gap: 16, padding: 16, paddingTop: insets.top + 16 }, contentContainerStyle]}
+      contentContainerStyle={[{ gap: 16, padding: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }, contentContainerStyle]}
     />
   );
 }
@@ -42,8 +107,19 @@ export function Card({ style, ...props }: ViewProps) {
   return <View {...props} style={[{ padding: 16, borderRadius: 16, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface }, style]} />;
 }
 
-export function Button({ label, onPress, variant = "primary", disabled = false }: { label: string; onPress: () => void; variant?: "primary" | "outline" | "ghost"; disabled?: boolean }) {
+type ButtonProps = {
+  label: string;
+  onPress: () => void;
+  variant?: "primary" | "outline" | "ghost" | "danger";
+  disabled?: boolean;
+  icon?: IconName;
+  /** Warna habit, menggantikan warna `variant`. */
+  tone?: { fg: string; bg: string };
+};
+
+export function Button({ label, onPress, variant = "primary", disabled = false, icon, tone }: ButtonProps) {
   const theme = useTheme();
+  const color = tone ? tone.fg : variant === "primary" ? theme.onPrimary : variant === "danger" ? theme.danger : theme.primaryDark;
   return (
     <Pressable
       accessibilityRole="button"
@@ -51,31 +127,34 @@ export function Button({ label, onPress, variant = "primary", disabled = false }
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
+        flexDirection: "row",
+        gap: 8,
         minHeight: 48,
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: 16,
         paddingVertical: 10,
-        borderRadius: 12,
+        borderRadius: tone ? 24 : 12,
         borderWidth: variant === "outline" ? 1.5 : 0,
         borderColor: theme.primary,
-        backgroundColor: variant === "primary" ? theme.primary : "transparent",
+        backgroundColor: tone ? tone.bg : variant === "primary" ? theme.primary : variant === "danger" ? theme.dangerTint : "transparent",
         opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
       })}
     >
-      <Txt size="strong" color={variant === "primary" ? theme.onPrimary : theme.primaryDark} style={{ textAlign: "center" }}>
+      {icon && <Icon name={icon} color={color} size={20} />}
+      <Txt size="strong" color={color} style={{ flexShrink: 1, textAlign: "center", fontVariant: ["tabular-nums"] }}>
         {label}
       </Txt>
     </Pressable>
   );
 }
 
-export function Field({ label, style, ...props }: ComponentProps<typeof TextInput> & { label: string }) {
+export function Field({ label, hideLabel = false, error, style, ...props }: ComponentProps<typeof TextInput> & { label: string; hideLabel?: boolean; error?: string }) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 8 }}>
-      <Txt size="strong">{label}</Txt>
+      {!hideLabel && <Txt size="strong">{label}</Txt>}
       <TextInput
         {...props}
         accessibilityLabel={label}
@@ -85,13 +164,23 @@ export function Field({ label, style, ...props }: ComponentProps<typeof TextInpu
         style={[
           {
             minHeight: 48, paddingHorizontal: 14, borderRadius: 12, borderWidth: focused ? 2 : 1.5,
-            borderColor: focused ? theme.primary : theme.ring, backgroundColor: theme.surface, color: theme.text,
+            borderColor: error ? theme.danger : focused ? theme.primary : theme.ring, backgroundColor: theme.surface, color: theme.text,
             fontFamily: FONT, fontSize: 16, fontWeight: 500,
           },
           style,
         ]}
       />
+      {error && <ErrorText>{error}</ErrorText>}
     </View>
+  );
+}
+
+export function ErrorText({ children }: { children: string }) {
+  const theme = useTheme();
+  return (
+    <Txt accessibilityLiveRegion="polite" size="caption" color={theme.danger}>
+      {children}
+    </Txt>
   );
 }
 
