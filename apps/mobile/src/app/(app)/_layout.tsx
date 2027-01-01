@@ -1,31 +1,15 @@
-import { type AppData, type IconName, loadAppData } from "@nyawit/data";
-import { Tabs } from "expo-router";
+import { type AppData, loadAppData } from "@nyawit/data";
+import { Stack } from "expo-router";
 import { openURL } from "expo-linking";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DataProvider } from "../../data";
 import { WEB_URL, supabase } from "../../supabase";
 import { useTheme } from "../../theme";
-import { Button, Icon, Txt } from "../../ui";
-
-function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
-  const theme = useTheme();
-  return (
-    <View style={{ width: 56, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: focused ? theme.tint : "transparent" }}>
-      <Icon name={name} color={focused ? theme.primaryDark : theme.muted} />
-    </View>
-  );
-}
-
-const tab = (title: string, icon: IconName) => ({
-  title,
-  tabBarIcon: ({ focused }: { focused: boolean }) => <TabIcon name={icon} focused={focused} />,
-});
+import { Button, Txt } from "../../ui";
 
 export default function AppLayout() {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   // `null` berarti akun ini belum onboarding.
   const [data, setData] = useState<AppData | null | "loading" | "failed">("loading");
 
@@ -57,20 +41,7 @@ export default function AppLayout() {
   }
   return (
     <DataProvider initial={data}>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: theme.background },
-          tabBarActiveTintColor: theme.primaryDark,
-          tabBarInactiveTintColor: theme.muted,
-          tabBarStyle: { height: 64 + insets.bottom, paddingTop: 6, backgroundColor: theme.surface, borderTopColor: theme.border },
-          tabBarIconStyle: { width: 56, height: 30 },
-          tabBarLabelStyle: { fontFamily: "Jakarta", fontWeight: 600, fontSize: 12 },
-        }}
-      >
-        <Tabs.Screen name="index" options={tab("Hari Ini", "today")} />
-        <Tabs.Screen name="pengaturan" options={tab("Pengaturan", "settings")} />
-      </Tabs>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }} />
     </DataProvider>
   );
 }

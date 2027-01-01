@@ -1,15 +1,14 @@
 import { formatDate } from "@nyawit/data";
-import { openURL } from "expo-linking";
+import { router } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useData, useTree } from "../../data";
-import { HabitCard } from "../../habit-card";
-import { Sawit } from "../../sawit";
-import { WEB_URL } from "../../supabase";
-import { useTheme } from "../../theme";
-import { TreeCard } from "../../tree-card";
-import { Bar, Button, Card, Screen, Txt } from "../../ui";
+import { useData, useTree } from "../../../data";
+import { HabitCard } from "../../../habit-card";
+import { Sawit } from "../../../sawit";
+import { useTheme } from "../../../theme";
+import { TreeCard } from "../../../tree-card";
+import { Bar, Button, Card, Screen, Txt } from "../../../ui";
 
 export default function HariIni() {
   const theme = useTheme();
@@ -69,7 +68,7 @@ export default function HariIni() {
           <Txt color={theme.muted} style={{ textAlign: "center" }}>
             Tanam kebiasaan pertamamu. Mulai dari satu yang ringan, biar pohonmu ikut tumbuh.
           </Txt>
-          <Button label="Tambah habit di web" onPress={() => void openURL(`${WEB_URL}/habit/baru`)} />
+          <Button icon="plus" label="Tambah habit" onPress={() => router.push("/habit/baru")} />
         </View>
       )}
     </Screen>

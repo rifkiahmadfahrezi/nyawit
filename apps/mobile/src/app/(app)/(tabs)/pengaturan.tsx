@@ -1,7 +1,7 @@
-import { supabase } from "../../supabase";
-import { useTheme } from "../../theme";
-import { Button, Card, Screen, Txt } from "../../ui";
-import { useSession } from "../_layout";
+import { supabase } from "../../../supabase";
+import { useTheme } from "../../../theme";
+import { Button, Card, Screen, Txt } from "../../../ui";
+import { useSession } from "../../_layout";
 
 export default function Pengaturan() {
   const theme = useTheme();

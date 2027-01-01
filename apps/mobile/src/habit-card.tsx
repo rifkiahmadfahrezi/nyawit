@@ -1,13 +1,15 @@
 import { isReached } from "@nyawit/core";
-import { HABIT_ICONS, type HabitRow, type IconName, findLog } from "@nyawit/data";
-import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { type HabitRow, findLog } from "@nyawit/data";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
+import { AmountSheet } from "./sheets";
 import { useData } from "./data";
 import { useTheme, useTone } from "./theme";
-import { Bar, Button, Field, Icon, Sheet, Txt } from "./ui";
+import { Bar, HabitIcon, Icon, Txt } from "./ui";
 
 /** Waktu timer berjalan, `menit:detik`. */
-function Elapsed({ since }: { since: number }) {
+export function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -31,7 +33,6 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
   const frozen = log?.status === "freeze";
   const running = timer?.habitId === habit.id;
   const measured = habit.type !== "boolean";
-  const icon = habit.icon && habit.icon in HABIT_ICONS ? (habit.icon as IconName) : "leaf";
   const set = (next: number) => send({ kind: "set", habit_id: habit.id, date: today, value: next });
 
   return (
@@ -41,32 +42,32 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
         borderRadius: 16, borderWidth: 1, borderColor: done ? theme.tintBorder : theme.border, backgroundColor: done ? theme.tint : theme.surface,
       }}
     >
-      <View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: tone.bg }}>
-        <Icon name={icon} color={tone.fg} size={22} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Txt size="strong">{habit.name}</Txt>
-        <Txt size="caption" color={theme.muted} style={{ fontVariant: ["tabular-nums"] }}>
-          {running ? (
-            <>
-              Timer jalan, <Elapsed since={timer.startedAt} />
-            </>
-          ) : frozen ? (
-            "Hari Bebas, istirahat dulu"
-          ) : measured ? (
-            `${value} / ${target} ${habit.unit ?? ""}`
-          ) : done ? (
-            "Selesai"
-          ) : (
-            "Belum selesai"
+      <Pressable accessibilityRole="link" accessibilityHint="Buka detail habit" onPress={() => router.push(`/habit/${habit.id}`)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <HabitIcon habit={habit} />
+        <View style={{ flex: 1 }}>
+          <Txt size="strong">{habit.name}</Txt>
+          <Txt size="caption" color={theme.muted} style={{ fontVariant: ["tabular-nums"] }}>
+            {running ? (
+              <>
+                Timer jalan, <Elapsed since={timer.startedAt} />
+              </>
+            ) : frozen ? (
+              "Hari Bebas, istirahat dulu"
+            ) : measured ? (
+              `${value} / ${target} ${habit.unit ?? ""}`
+            ) : done ? (
+              "Selesai"
+            ) : (
+              "Belum selesai"
+            )}
+          </Txt>
+          {measured && !frozen && (
+            <View style={{ marginTop: 4 }}>
+              <Bar ratio={value / target} color={tone.fg} />
+            </View>
           )}
-        </Txt>
-        {measured && !frozen && (
-          <View style={{ marginTop: 4 }}>
-            <Bar ratio={value / target} color={tone.fg} />
-          </View>
-        )}
-      </View>
+        </View>
+      </Pressable>
 
       {frozen ? (
         <View style={[round, { backgroundColor: theme.freeze }]}>
@@ -118,32 +119,5 @@ export function HabitCard({ habit }: { habit: HabitRow }) {
       )}
       {editing && <AmountSheet habit={habit} current={value} onClose={() => setEditing(false)} />}
     </View>
-  );
-}
-
-/** Mengubah jumlah hari ini. Yang dikirim selisihnya, supaya input dari perangkat lain tidak tertimpa. */
-function AmountSheet({ habit, current, onClose }: { habit: HabitRow; current: number; onClose: () => void }) {
-  const { today, send } = useData();
-  const [text, setText] = useState(String(current));
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
-  function save() {
-    const delta = Math.min(100_000, Number(text || 0)) - current;
-    if (delta) send({ kind: "add", habit_id: habit.id, date: today, delta });
-    onClose();
-  }
-  return (
-    <Sheet title={habit.name} onClose={onClose} onShow={() => input.current?.focus()}>
-      <Field
-        ref={input}
-        label={`Jumlah hari ini${habit.unit ? ` (${habit.unit})` : ""}`}
-        value={text}
-        onChangeText={(next) => setText(next.replace(/\D/g, ""))}
-        keyboardType="number-pad"
-        maxLength={6}
-        selectTextOnFocus
-        onSubmitEditing={save}
-      />
-      <Button label="Simpan" onPress={save} />
-    </Sheet>
   );
 }
