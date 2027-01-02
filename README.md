@@ -1,6 +1,26 @@
 # NYAWIT
 
-NYAWIT (Nudge Your Aim, Win It Today) adalah habit tracker untuk web dan Android dengan maskot pohon sawit yang tumbuh. Status: Fase 3, lihat `docs/05-rencana-kerja.md`.
+**Nudge Your Aim, Win It Today.** Habit tracker untuk web dan Android, ditemani pohon sawit yang tumbuh setiap kali kamu punya hari aktif. Bolong sehari? Pohonnya tidak ngambek.
+
+![Tujuh tahap maskot NYAWIT, dari bibit di pot sampai sawit besar yang berbuah lebat](docs/gambar/maskot.png)
+
+Coba di **https://nyawit.rifkiaf.com**. Aplikasi Android masih versi uji, belum ada di Play Store.
+
+## Yang sudah bisa
+
+- **Check-in harian:** sekali ketuk, hitung jumlah, atau pakai timer durasi.
+- **Pohon 7 tahap:** tumbuh dari total hari aktif, dan tidak pernah menyusut karena bolong.
+- **Streak dan Hari Bebas:** token untuk hari libur, supaya streak tetap aman.
+- **Quick Log:** catat kebiasaan yang mau dikurangi, tanpa dihakimi.
+- **Riwayat:** heatmap setahun di web dan per bulan di Android.
+- **Pengingat:** notifikasi terjadwal per habit, khusus Android.
+- **Datamu milikmu:** export ke JSON atau CSV, dan hapus akun kapan saja.
+
+Dukungan offline menyusul di Fase 4. Rencana lengkapnya ada di [`docs/05-rencana-kerja.md`](docs/05-rencana-kerja.md).
+
+## Teknologi
+
+Next.js di Cloudflare Workers, Expo (React Native), dan Supabase, dalam satu monorepo pnpm.
 
 ## Menjalankan di lokal
 
@@ -20,7 +40,7 @@ Untuk Android, colok HP dengan USB debugging menyala dan pasang Android SDK:
 
 | Perintah | Guna |
 | --- | --- |
-| `pnpm test` | Unit test aturan habit |
+| `pnpm test` | Unit test aturan habit dan lapisan data |
 | `pnpm test:db` | Test penguncian data dan fungsi server, butuh Supabase lokal |
 | `pnpm typecheck` | Cek tipe semua paket |
 
@@ -30,13 +50,15 @@ Produksi: https://nyawit.rifkiaf.com, dengan proyek Supabase `ilfvmacdizeigngals
 
 | Yang berubah | Perintah |
 | --- | --- |
-| Web | `pnpm --filter web run deploy`, butuh `apps/web/.env.deploy` dan `wrangler login` |
-| APK uji | Otomatis di GitHub Actions setiap push, atau `pnpm --filter mobile run apk` dengan `apps/mobile/.env.deploy` |
+| Web | Otomatis lewat Cloudflare Workers Builds setiap merge ke `main` |
+| APK uji | Otomatis di GitHub Actions saat kode Android atau paket bersama berubah, atau `pnpm --filter mobile run apk` dengan `apps/mobile/.env.deploy` |
 | Skema | `pnpm supabase db push --remote=ilfvmacdizeigngalsrv` |
 | Fungsi Hari Bebas, termasuk saat aturan di `packages/core` berubah | `pnpm supabase functions deploy hari-bebas --remote=ilfvmacdizeigngalsrv --use-api` |
 | Setelan login di `supabase/config.toml` | `pnpm supabase config push --remote=ilfvmacdizeigngalsrv` |
 
-Kalau web dan skema berubah bersamaan, kirim skemanya dulu.
+Kalau web dan skema berubah bersamaan, kirim skemanya dulu, sebelum merge ke `main`.
+
+Perubahan masuk ke `main` lewat PR. Branch lain mendapat pratinjau web sendiri, tetapi pratinjau memakai database produksi. Variabel `NEXT_PUBLIC_*` untuk build diisi di Cloudflare, bagian Builds. Untuk keadaan darurat, web bisa dikirim dari laptop dengan `pnpm --filter web run deploy`, yang butuh `apps/web/.env.deploy` dan `wrangler login`.
 
 ## Isi
 
@@ -46,7 +68,7 @@ Kalau web dan skema berubah bersamaan, kirim skemanya dulu.
 | `apps/web` | Website, Next.js |
 | `apps/mobile` | Aplikasi Android, Expo |
 | `packages/core` | Aturan habit bersama dan unit test |
-| `packages/data` | Muat data dan antrean aksi, dipakai web dan Android |
+| `packages/data` | Muat data, antrean aksi, pengingat, dan teks, dipakai web dan Android |
 | `supabase` | Migrasi database, fungsi server, dan test |
 | `docs/01-konsep-v2.md` | Konsep produk, fitur MVP, batas offline, sinkronisasi |
 | `docs/02-keputusan-terbuka.md` | Yang belum kamu putuskan, dengan usulan |
